@@ -47,14 +47,44 @@ def screen_test_body(code: str) -> str | None:
     return None
 
 
+_ASSERTION_PATTERN = re.compile(r"\bEXPECT_(?:TRUE|FALSE|EQ|NEAR|THROWS)\s*\(")
+_CPP_COMMENT_PATTERN = re.compile(
+    r'(?:u8|u|U|L)?R"(?P<raw_delim>[^ ()\\\t\r\n]{0,16})\(.*?\)(?P=raw_delim)"'
+    r'|(?:u8|u|U|L)?"(?:\\.|[^"\\])*"'
+    r"|(?:u|U|L)?'(?:\\.|[^'\\])*'"
+    r"|//[^\n]*|/\*.*?\*/",
+    re.DOTALL,
+)
+
+
+def vacuous_test_reason(code: str) -> str | None:
+    """Reject bodies with no assertion macro after removing C++ comments/literals."""
+    sanitized = _CPP_COMMENT_PATTERN.sub(
+        lambda match: " ",
+        code,
+    )
+    if not _ASSERTION_PATTERN.search(sanitized):
+        return "rejected as vacuous: no EXPECT_* assertion"
+    return None
+
+
+def test_rejection_reason(code: str) -> str | None:
+    """Return a pre-execution rejection reason for unsafe or vacuous test code."""
+    return screen_test_body(code) or vacuous_test_reason(code)
+
+
 _SYSTEM_PROMPT = """You are a careful C++17 QA engineer writing tests for one function.
 Return only a JSON object matching this exact shape:
 {"target_function":"name","tests":[{"name":"short unique name","category":"functional|edge_case|invalid","intent":"what is verified","code":"C++ statements"}]}
 Write 5 to 8 tests spanning functional, edge_case, and invalid categories.
 Each code value is a function body only: statements that call the target function.
-Use only EXPECT_TRUE(cond), EXPECT_EQ(a, b), EXPECT_NEAR(a, b, eps), and
-EXPECT_THROWS(expr). Do not include headers, a main function, declarations of
-test functions, markdown, or prose. Return valid strict JSON only."""
+Use only EXPECT_TRUE(cond), EXPECT_FALSE(cond), EXPECT_EQ(a, b),
+EXPECT_NEAR(a, b, eps), and EXPECT_THROWS(expr). Include at least one EXPECT_*
+assertion per test. Cover ordinary behavior and adversarial inputs: boundary values,
+empty, singleton, and large values; for strings vary case, whitespace, and
+punctuation where relevant. Never expect undefined behavior (including signed
+integer overflow wraparound). Do not include headers, a main function,
+declarations of test functions, markdown, or prose. Return valid strict JSON only."""
 
 
 def _json_object(raw: str) -> dict:
@@ -99,6 +129,13 @@ def _json_object(raw: str) -> dict:
 
 def _validated_suite(raw: str, expected_function: str) -> TestSuite:
     data = _json_object(raw)
+    # Models commonly vary separators/case in category labels. Canonicalize
+    # those spelling variants before strict schema validation; unknown labels
+    # still fail the Literal contract.
+    if isinstance(data.get("tests"), list):
+        for test in data["tests"]:
+            if isinstance(test, dict) and isinstance(test.get("category"), str):
+                test["category"] = _normalize_category(test["category"])
     suite = TestSuite.model_validate(data)
     if suite.target_function != expected_function:
         raise ValueError(f"target_function must be {expected_function!r}")
@@ -110,21 +147,45 @@ def _validated_suite(raw: str, expected_function: str) -> TestSuite:
     return suite
 
 
+def _normalize_category(category: str) -> str:
+    normalized = re.sub(r"[\s-]+", "_", category.strip().lower())
+    normalized = re.sub(r"_+", "_", normalized)
+    aliases = {
+        "functional_test": "functional",
+        "functional_tests": "functional",
+        "functional_testing": "functional",
+        "invalid_input": "invalid",
+        "invalid_test": "invalid",
+        "invalid_tests": "invalid",
+    }
+    return aliases.get(normalized, normalized)
+
+
 def _complete_validated(complete, system: str, user: str, function_name: str) -> TestSuite:
     raw = ""
-    try:
-        raw = complete(system, user)
-        return _validated_suite(raw, function_name)
-    except (ValueError, TypeError, ValidationError, json.JSONDecodeError) as exc:
-        validation_error = str(exc)
-    try:
-        raw = complete(
-            system,
-            user + "\nYour previous response was invalid. Correct this validation error and return the complete JSON object again:\n" + validation_error,
-        )
-        return _validated_suite(raw, function_name)
-    except (ValueError, TypeError, ValidationError, json.JSONDecodeError) as exc:
-        raise GenerationError(f"invalid generated suite after one retry: {exc}", raw) from exc
+    errors = []
+    last_error = None
+    for attempt in range(1, 4):
+        attempt_prompt = user
+        if errors:
+            attempt_prompt += (
+                "\nYour previous generated suite failed validation. Fix the specific "
+                f"validation error(s) below and return the complete JSON object again (attempt {attempt} of 3):\n"
+                + "\n".join(f"Attempt {index}: {error}" for index, error in enumerate(errors, start=1))
+            )
+        try:
+            raw = complete(system, attempt_prompt)
+            return _validated_suite(raw, function_name)
+        except (ValueError, TypeError, ValidationError, json.JSONDecodeError) as exc:
+            error = str(exc)
+            errors.append(error)
+            last_error = exc
+    summary = " | ".join(
+        f"attempt {index}: {error}" for index, error in enumerate(errors, start=1)
+    )
+    raise GenerationError(
+        f"invalid generated suite after {len(errors)} attempts: {summary}", raw
+    ) from last_error
 
 
 def generate_suite(complete, *, function_name, signature, function_source, header_context) -> TestSuite:

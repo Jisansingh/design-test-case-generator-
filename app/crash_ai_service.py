@@ -308,7 +308,7 @@ def analyze_backtrace(backtrace: list, code: str = None, signal: int = None, std
                 ],
                 temperature=TEMPERATURE,
                 reasoning_effort="low",
-                max_completion_tokens=8192,
+                max_completion_tokens=2048,
             )
             raw = resp.choices[0].message.content
             data = _extract_json(raw)

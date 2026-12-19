@@ -2,7 +2,10 @@ import json
 
 import pytest
 
-from app.verification.generation import GenerationError, generate_suite, screen_test_body
+from app.verification.generation import (
+    GenerationError, generate_suite, screen_test_body, test_rejection_reason as rejection_reason,
+    vacuous_test_reason,
+)
 
 
 def valid_payload(code="EXPECT_EQ(add(2, 3), 5);"):
@@ -58,9 +61,54 @@ def test_retries_invalid_output_once_with_validation_error():
     assert "error" in seen[1].lower() or "invalid" in seen[1].lower()
 
 
-def test_raises_generation_error_after_one_retry():
+@pytest.mark.parametrize("label,canonical", [
+    ("edge_case", "edge_case"), ("edge-case", "edge_case"), ("edge case", "edge_case"),
+    ("FUNCTIONAL TESTING", "functional"), ("functional-test", "functional"),
+    ("invalid input", "invalid"), ("invalid-test", "invalid"),
+])
+def test_category_spelling_variants_normalize(label, canonical):
+    payload = valid_payload()
+    payload["tests"][0]["category"] = label
+    suite = generate(fake_complete(json.dumps(payload)))
+    assert suite.tests[0].category == canonical
+
+
+def test_validation_retry_includes_specific_error_and_succeeds_on_second_attempt():
+    invalid = valid_payload()
+    invalid["tests"][-1]["category"] = "edge case"
+    seen = []
+
+    def complete(system, user):
+        seen.append(user)
+        return json.dumps(invalid if len(seen) == 1 else valid_payload())
+
+    suite = generate(complete)
+    assert suite.target_function == "add"
+    assert len(seen) == 2
+    assert "suite must cover functional, edge_case, and invalid" in seen[1]
+
+
+def test_generation_reports_validation_error_from_each_of_three_attempts():
+    seen = []
+
+    def complete(system, user):
+        seen.append(user)
+        return "not json" if len(seen) == 1 else json.dumps({"target_function": "wrong", "tests": []})
+
+    with pytest.raises(GenerationError) as raised:
+        generate(complete)
+    assert len(seen) == 3
+    assert "attempt 1: no JSON object found" in str(raised.value)
+    assert "attempt 2:" in str(raised.value)
+    assert "attempt 3:" in str(raised.value)
+    assert "Attempt 1: no JSON object found" in seen[1]
+    assert "Attempt 1: no JSON object found" in seen[2]
+    assert "Attempt 2:" in seen[2]
+
+
+def test_raises_generation_error_after_three_attempts():
     with pytest.raises(GenerationError):
-        generate(fake_complete("bad", "still bad"))
+        generate(fake_complete("bad", "still bad", "still invalid"))
 
 
 @pytest.mark.parametrize("unsafe", [
@@ -78,3 +126,34 @@ def test_generation_retains_individual_test_for_script_level_screening():
     suite = generate(fake_complete(json.dumps(valid_payload(body))))
     assert suite.tests[0].code == body
     assert screen_test_body(suite.tests[0].code) is not None
+
+
+@pytest.mark.parametrize("body", ["// only a comment", "/* EXPECT_EQ(x,y); */", "std::string note = \"EXPECT_TRUE(true);\";"])
+def test_vacuous_bodies_with_no_live_assertion_are_rejected(body):
+    assert vacuous_test_reason(body) is not None
+    assert rejection_reason(body) is not None
+
+
+def test_generation_prompt_requires_assertions_adversarial_inputs_and_defined_behavior():
+    captured = {}
+
+    def complete(system, user):
+        captured["system"] = system
+        return json.dumps(valid_payload())
+
+    generate(complete)
+    prompt = captured["system"].lower()
+    assert "assertion per test" in prompt
+    assert "adversarial inputs" in prompt
+    assert "undefined behavior" in prompt
+    assert "seeded_bugs" not in prompt
+
+
+def test_expect_false_macro_is_present_in_rendered_harness():
+    from app.schemas_verification import GeneratedTest, TestSuite
+    from app.verification.harness import render_test_main
+
+    suite = TestSuite(target_function="add", tests=[GeneratedTest(
+        name="false condition", category="functional", intent="false is false",
+        code="EXPECT_FALSE(false);")])
+    assert "#define EXPECT_FALSE(cond)" in render_test_main(suite, "calculator.h")

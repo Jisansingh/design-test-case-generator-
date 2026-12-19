@@ -5,15 +5,23 @@ untrusted repository sources here; they must wait for the Docker sandbox.
 """
 
 import json
+import os
 import subprocess
 import tempfile
 from pathlib import Path
+from typing import Callable
 
 from app.schemas_verification import TestResult, TestSuite
 from app.verification.harness import render_test_main
 
 _FIXTURE_ROOT = Path(__file__).resolve().parents[2] / "benchmarks" / "fixtures"
 _MAX_ERROR_BYTES = 4096
+_ALLOWED_EXTRA_CXXFLAGS = {
+    "--coverage",
+    "-fsanitize=address,undefined",
+    "-fno-sanitize-recover=all",
+    "-O1",
+}
 
 
 def _trusted_fixture_paths(paths: list[Path]) -> list[Path]:
@@ -55,10 +63,18 @@ def compile_and_run(
     *,
     compile_timeout_s: float = 20,
     run_timeout_s: float = 10,
+    extra_cxxflags: list[str] | None = None,
+    _run_env: dict[str, str] | None = None,
+    _after_run: Callable[[Path, bool, str, str, int | None], None] | None = None,
 ) -> list[TestResult]:
     """Run a suite against trusted fixtures only; never use with untrusted repo code."""
     sources = _trusted_fixture_paths(source_files)
     includes = _trusted_fixture_paths(include_dirs)
+    flags = extra_cxxflags or []
+    if any(flag not in _ALLOWED_EXTRA_CXXFLAGS for flag in flags):
+        return [TestResult(name=test.name, status="compile_error", message="unsupported extra compiler flag") for test in suite.tests]
+    if _run_env and set(_run_env) - {"ASAN_OPTIONS"}:
+        return [TestResult(name=test.name, status="compile_error", message="unsupported isolated runtime environment option") for test in suite.tests]
     try:
         safe_header = _trusted_header(header_include, includes)
     except (OSError, RuntimeError, ValueError) as exc:
@@ -70,6 +86,7 @@ def compile_and_run(
         binary = work / "verification_tests"
         main.write_text(render_test_main(suite, safe_header), encoding="utf-8")
         command = ["g++", "-std=c++17", "-Wall", "-Wextra", "-g", "-O0"]
+        command.extend(flags)
         command.extend(f"-I{path}" for path in includes)
         command.extend(str(path) for path in sources)
         command.extend([str(main), "-o", str(binary)])
@@ -90,9 +107,11 @@ def compile_and_run(
             return [TestResult(name=test.name, status="compile_error", message=_tail(compiled.stderr)) for test in suite.tests]
 
         try:
+            runtime_env = os.environ.copy()
+            runtime_env.update(_run_env or {})
             process = subprocess.run(
                 [str(binary)], shell=False, timeout=run_timeout_s,
-                capture_output=True, text=True, cwd=work,
+                capture_output=True, text=True, cwd=work, env=runtime_env,
             )
             timed_out = False
             stdout, stderr, returncode = process.stdout, process.stderr, process.returncode
@@ -103,6 +122,12 @@ def compile_and_run(
             if isinstance(stdout, bytes): stdout = stdout.decode("utf-8", errors="replace")
             if isinstance(stderr, bytes): stderr = stderr.decode("utf-8", errors="replace")
             returncode = None
+        if _after_run:
+            try:
+                _after_run(work, timed_out or returncode != 0, stdout, stderr, returncode)
+            except Exception:
+                # Optional internal report hooks must not change ordinary test results.
+                pass
         parsed = []
         for line in stdout.splitlines():
             try:

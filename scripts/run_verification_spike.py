@@ -19,7 +19,15 @@ sys.path.insert(0, str(ROOT))
 from app.schemas_verification import GeneratedTest, TestSuite
 from app.config import get_groq_model
 from app.verification.executor import compile_and_run
-from app.verification.generation import GenerationError, generate_suite, repair_test, screen_test_body
+from app.verification.generation import (
+    GenerationError,
+    generate_suite,
+    repair_test,
+    test_rejection_reason,
+)
+from app.verification.coverage import measure_coverage
+from app.verification.sanitizers import run_sanitizers
+from app.verification.static_analysis import run_static_analysis
 
 FIXTURE_ROOT = (ROOT / "benchmarks" / "fixtures").resolve()
 
@@ -94,7 +102,7 @@ def _groq_complete():
             messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
             temperature=0.2,
             reasoning_effort="low",
-            max_completion_tokens=8192,
+            max_completion_tokens=2048,
         )
         return response.choices[0].message.content or ""
     return complete
@@ -131,11 +139,17 @@ def _run(args) -> int:
         print(f"--- {test.name} [{test.category}] ---\n{test.code}")
 
     rejected = {}
+    vacuous_rejections = 0
+    safety_rejections = 0
     candidates = []
     for test in suite.tests:
-        reason = screen_test_body(test.code)
+        reason = test_rejection_reason(test.code)
         if reason:
             rejected[test.name] = reason
+            if reason.startswith("rejected as vacuous"):
+                vacuous_rejections += 1
+            else:
+                safety_rejections += 1
         else:
             candidates.append(test)
     print(f"Safety-screen rejections: {len(rejected)}")
@@ -143,6 +157,7 @@ def _run(args) -> int:
         print(f"  REJECTED {name}: {reason}")
 
     results, rounds_used = {}, {}
+    executable_tests = []
     compile_success_before = 0
     for original in candidates:
         current = original
@@ -154,6 +169,7 @@ def _run(args) -> int:
                 compile_success_before += 1
             if result.status != "compile_error":
                 results[original.name] = result
+                executable_tests.append(current)
                 rounds_used[original.name] = rounds
                 break
             if rounds >= 3:
@@ -163,9 +179,13 @@ def _run(args) -> int:
             try:
                 fixed = repair_test(complete, test=current, error=result.message,
                                     signature=signature, header_context=header)
-                reason = screen_test_body(fixed.code)
+                reason = test_rejection_reason(fixed.code)
                 if reason:
-                    results[original.name] = result.model_copy(update={"message": reason})
+                    rejected[original.name] = reason
+                    if reason.startswith("rejected as vacuous"):
+                        vacuous_rejections += 1
+                    else:
+                        safety_rejections += 1
                     rounds_used[original.name] = rounds + 1
                     break
                 current = fixed
@@ -185,14 +205,42 @@ def _run(args) -> int:
     print("Results:")
     for test in suite.tests:
         if test.name in rejected:
-            print(f"  {test.name}: rejected (not compiled or run)")
+            print(f"  {test.name}: rejected (not compiled or run); {rejected[test.name]}")
         else:
             result = results[test.name]
             print(f"  {test.name}: {result.status}; repair rounds={rounds_used[test.name]}" +
                   (f"; {result.message}" if result.status not in {"pass", "fail"} else ""))
     passed = sum(result.status == "pass" for result in results.values())
     failed = sum(result.status == "fail" for result in results.values())
-    print(f"Summary: passed={passed}, failed={failed}, safety_rejected={len(rejected)}")
+    print(f"Summary: passed={passed}, failed={failed}, safety_rejected={safety_rejections}, vacuous_rejected={vacuous_rejections}")
+    analysis_suite = TestSuite(target_function=suite.target_function, tests=executable_tests) if executable_tests else None
+    if args.coverage:
+        if analysis_suite:
+            coverage = measure_coverage(analysis_suite, [source_path], [header_path.parent],
+                                        header_path.name, source_path)
+            line = "unavailable" if coverage.line_coverage_pct is None else f"{coverage.line_coverage_pct:.1f}%"
+            branch = "unavailable" if coverage.branch_coverage_pct is None else f"{coverage.branch_coverage_pct:.1f}%"
+            print(f"Coverage: status={coverage.status}; line={line}; branch={branch}; "
+                  f"uncovered_lines={coverage.uncovered_lines}; {coverage.detail}")
+        else:
+            print("Coverage: status=unavailable; no tests compiled")
+    if args.sanitizers:
+        if analysis_suite:
+            sanitizer = run_sanitizers(analysis_suite, [source_path], [header_path.parent], header_path.name)
+            print(f"Sanitizers: status={sanitizer.status}; findings={len(sanitizer.findings)}; {sanitizer.detail}")
+            for finding in sanitizer.findings:
+                print(f"  {finding.severity}: {finding.file}:{finding.line} {finding.message}")
+        else:
+            print("Sanitizers: status=unavailable; no tests compiled")
+    if args.static:
+        static = run_static_analysis(source_path, header_path)
+        counts = {level: sum(f.severity == level for f in static.findings)
+                  for level in ("critical", "high", "medium", "low")}
+        print(f"Static analysis: status={static.status}; findings={len(static.findings)}; "
+              f"critical={counts['critical']}, high={counts['high']}, "
+              f"medium={counts['medium']}, low={counts['low']}; {static.detail}")
+        for finding in static.findings:
+            print(f"  {finding.severity}: {finding.file}:{finding.line} {finding.message}")
     if not args.dry_run and not args.repair_demo:
         print("Groq completion used temperature=0.2; API key was not printed.")
     return 0
@@ -204,6 +252,9 @@ def main():
     parser.add_argument("--function", required=True)
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--repair-demo", action="store_true")
+    parser.add_argument("--coverage", action="store_true", help="measure target-file line and branch coverage")
+    parser.add_argument("--sanitizers", action="store_true", help="run separate ASan/UBSan build")
+    parser.add_argument("--static", action="store_true", help="run cppcheck on target source and header")
     args = parser.parse_args()
     try:
         return _run(args)

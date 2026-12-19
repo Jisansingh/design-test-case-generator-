@@ -6,7 +6,7 @@ from app.schemas_verification import TestSuite
 
 
 def render_test_main(suite: TestSuite, header_include: str) -> str:
-    """Return a C++17 harness. Test code must be a body using the four EXPECT_* macros."""
+    """Return a C++17 harness. Test code uses the five EXPECT_* macros."""
     include = json.dumps(header_include)
     cases = []
     for index, test in enumerate(suite.tests):
@@ -23,6 +23,7 @@ def render_test_main(suite: TestSuite, header_include: str) -> str:
 
 struct TestFailure : std::runtime_error {{ using std::runtime_error::runtime_error; }};
 #define EXPECT_TRUE(cond) do {{ if (!(cond)) throw TestFailure(std::string(__FILE__) + ":" + std::to_string(__LINE__) + " EXPECT_TRUE(" #cond ")"); }} while (false)
+#define EXPECT_FALSE(cond) do {{ if ((cond)) throw TestFailure(std::string(__FILE__) + ":" + std::to_string(__LINE__) + " EXPECT_FALSE(" #cond ")"); }} while (false)
 #define EXPECT_EQ(a, b) do {{ const auto& _a = (a); const auto& _b = (b); if (!(_a == _b)) throw TestFailure(std::string(__FILE__) + ":" + std::to_string(__LINE__) + " EXPECT_EQ(" #a ", " #b ")"); }} while (false)
 #define EXPECT_NEAR(a, b, eps) do {{ const double _a = (a); const double _b = (b); if (std::fabs(_a - _b) > (eps)) throw TestFailure(std::string(__FILE__) + ":" + std::to_string(__LINE__) + " EXPECT_NEAR(" #a ", " #b ", " #eps ")"); }} while (false)
 #define EXPECT_THROWS(expr) do {{ bool _thrown = false; try {{ (void)(expr); }} catch (...) {{ _thrown = true; }} if (!_thrown) throw TestFailure(std::string(__FILE__) + ":" + std::to_string(__LINE__) + " EXPECT_THROWS(" #expr ")"); }} while (false)

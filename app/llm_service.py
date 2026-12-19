@@ -137,7 +137,7 @@ def generate_test_cases(design: str) -> dict:
         "Groq request prep: system_prompt=%d chars, user_prompt=%d chars, total=%d chars, "
         "estimated_prompt_tokens=~%d (at 3 chars/token), max_completion_tokens=%d",
         len(SYSTEM_PROMPT), len(user_prompt), total_prompt_chars,
-        total_prompt_chars // 3, 8192,
+        total_prompt_chars // 3, 2048,
     )
 
     def _call_llm() -> tuple[str, dict]:
@@ -149,7 +149,7 @@ def generate_test_cases(design: str) -> dict:
             ],
             temperature=TEMPERATURE,
             reasoning_effort="low",
-            max_completion_tokens=8192,
+            max_completion_tokens=2048,
         )
         usage = {
             "prompt_tokens": resp.usage.prompt_tokens,
@@ -485,7 +485,7 @@ def _generate_gtest_code(design: str, implementation_code: str) -> str:
                 ],
                 temperature=TEMPERATURE,
                 reasoning_effort="low",
-                max_completion_tokens=8192,
+                max_completion_tokens=2048,
             )
             raw_output = resp.choices[0].message.content
             gtest_code = _extract_code_block(raw_output)
@@ -535,7 +535,7 @@ def generate_code(design: str, language: str = None) -> dict:
             ],
             temperature=TEMPERATURE,
             reasoning_effort="low",
-            max_completion_tokens=8192,
+            max_completion_tokens=2048,
         )
         return resp.choices[0].message.content
 
