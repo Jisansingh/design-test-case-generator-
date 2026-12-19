@@ -2,6 +2,8 @@
 
 An AI-driven pipeline that generates source code, categorized test cases, simulated execution results, and downloadable reports from a plain-text software design description. Supports both single-file AI testing and repository-based AI testing.
 
+> **Execution status:** Test results are currently simulated using legacy keyword rules. Real C/C++ compilation and execution are planned for v2; simulated PASS/FAIL results are not verified test outcomes.
+
 The backend is powered by FastAPI and uses Groq's Llama 3.1 8B model for AI generation. The execution engine uses keyword-based rules to simulate test results. Crash analysis uses a compiled C++ program with LLDB backtrace extraction and AI-powered root cause analysis.
 
 ---
