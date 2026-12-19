@@ -11,8 +11,8 @@ export function Modal({ open, onClose, title, children, wide }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      <div className={`relative bg-surface-900 border border-surface-700 rounded-2xl shadow-2xl max-h-[85vh] overflow-y-auto p-6 ${wide ? 'w-[700px]' : 'w-[500px]'}`}>
+      <div className="fixed inset-0 bg-black/50" onClick={onClose} />
+      <div className={`relative bg-surface-900 border border-surface-700 rounded-md shadow-lg max-h-[85vh] overflow-y-auto p-6 ${wide ? 'w-[700px]' : 'w-[500px]'}`}>
         <div className="flex items-center justify-between mb-5">
           <h2 className="text-lg font-semibold text-surface-100">{title}</h2>
           <button onClick={onClose} className="text-surface-500 hover:text-surface-300 transition-colors">

@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Card } from '../components/common/Card'
 import { Badge } from '../components/common/Badge'
 import { Button } from '../components/common/Button'
 import { Spinner, PageSpinner } from '../components/common/Spinner'
@@ -29,7 +28,7 @@ function AnalysisSummary({ r }) {
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
         {items.map(i => (
           <span key={i.label} className="text-surface-500">
-            {i.label}: <span className="text-surface-300 font-medium">{i.value ?? '—'}</span>
+            {i.label}: <span className="text-surface-300 font-medium">{i.value ?? 'Not available'}</span>
           </span>
         ))}
       </div>
@@ -194,10 +193,10 @@ export default function Repositories() {
   if (loading) return <PageSpinner />
 
   return (
-    <div className="flex-1 overflow-y-auto p-6 space-y-6">
+    <div className="flex-1 overflow-y-auto px-8 py-8 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-surface-100">Repositories</h1>
+          <h1 className="text-2xl font-semibold text-surface-100">Repositories</h1>
           <p className="text-sm text-surface-500 mt-1">{repos.length} repositories</p>
         </div>
         <input
@@ -214,22 +213,22 @@ export default function Repositories() {
       </div>
 
       {successMsg && (
-        <div className="bg-accent-600/10 border border-accent-600/20 rounded-lg px-4 py-3 text-sm text-accent-400 flex items-center justify-between">
+        <div className="bg-accent-600/10 border border-accent-600/20 rounded-md px-4 py-3 text-sm text-accent-400 flex items-center justify-between">
           <span className="flex items-center gap-2">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polyline points="20 6 9 17 4 12" /></svg>
             {successMsg}
           </span>
-          <button onClick={dismissSuccess} className="text-accent-400/60 hover:text-accent-400">✕</button>
+          <button onClick={dismissSuccess} className="text-accent-400/60 hover:text-accent-400">x</button>
         </div>
       )}
 
       {error && (
-        <div className="bg-red-600/10 border border-red-600/20 rounded-lg px-4 py-3 text-sm text-red-400 flex items-center justify-between">
+        <div className="bg-red-600/10 border border-red-600/20 rounded-md px-4 py-3 text-sm text-red-400 flex items-center justify-between">
           <span className="flex items-center gap-2">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="10" /><line x1="15" y1="9" x2="9" y2="15" /><line x1="9" y1="9" x2="15" y2="15" /></svg>
             {error}
           </span>
-          <button onClick={dismissError} className="text-red-400/60 hover:text-red-400">✕</button>
+          <button onClick={dismissError} className="text-red-400/60 hover:text-red-400">x</button>
         </div>
       )}
 
@@ -237,7 +236,7 @@ export default function Repositories() {
         onDrop={handleDrop}
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
-        className={`border-2 border-dashed rounded-xl p-8 text-center transition-colors ${
+        className={`border-2 border-dashed rounded-md p-8 text-center transition-colors ${
           dragOver
             ? 'border-accent-500 bg-accent-600/5'
             : 'border-surface-700 hover:border-surface-600 bg-surface-900/30'
@@ -283,9 +282,9 @@ export default function Repositories() {
           description="Upload a ZIP file to get started."
         />
       ) : (
-        <div className="grid grid-cols-1 gap-3">
+        <div className="divide-y divide-surface-700 border-y border-surface-700">
           {repos.map(r => (
-            <Card key={r.repository_id} padding>
+            <article key={r.repository_id} className="py-4">
               <div className="flex items-start justify-between">
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-3 mb-1">
@@ -338,7 +337,7 @@ export default function Repositories() {
                   </Button>
                 </div>
               </div>
-            </Card>
+            </article>
           ))}
         </div>
       )}

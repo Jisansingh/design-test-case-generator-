@@ -12,14 +12,8 @@ const links = [
 export function Sidebar() {
   return (
     <aside className="w-56 flex-shrink-0 bg-surface-950 border-r border-surface-800 flex flex-col">
-      <div className="h-14 flex items-center gap-2.5 px-5 border-b border-surface-800">
-        <div className="w-7 h-7 rounded-lg bg-accent-600 flex items-center justify-center">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-            <polyline points="16 18 22 12 16 6" />
-            <polyline points="8 6 2 12 8 18" />
-          </svg>
-        </div>
-        <span className="text-sm font-bold text-surface-100 tracking-tight">AI Testing Studio</span>
+      <div className="h-14 flex items-center px-5 border-b border-surface-800">
+        <span className="text-sm font-semibold text-surface-100">AI Testing Studio</span>
       </div>
 
       <nav className="flex-1 py-3 px-2 space-y-0.5">
@@ -30,7 +24,7 @@ export function Sidebar() {
             end={link.to === '/'}
             state={link.to === '/workspace' ? { newWorkspace: Date.now() } : undefined}
             className={({ isActive }) =>
-              `flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+              `flex items-center gap-3 px-3 py-2 rounded-md text-sm font-medium transition-colors ${
                 isActive
                   ? 'bg-accent-600/10 text-accent-400'
                   : 'text-surface-400 hover:text-surface-200 hover:bg-surface-800/50'
@@ -46,9 +40,8 @@ export function Sidebar() {
       </nav>
 
       <div className="p-3 border-t border-surface-800">
-        <div className="px-3 py-2 rounded-lg bg-surface-900 border border-surface-700/30">
-          <p className="text-[10px] text-surface-500 uppercase tracking-wider font-semibold">Backend</p>
-          <p className="text-xs text-accent-400 font-medium mt-0.5">Connected</p>
+        <div className="px-3 py-2 text-sm text-surface-400">
+          Backend <span className="text-accent-600 font-medium">connected</span>
         </div>
       </div>
     </aside>

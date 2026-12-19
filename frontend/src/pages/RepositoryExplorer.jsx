@@ -58,7 +58,7 @@ function ContextPanel({ context, loading, filePath }) {
     if (reason.includes('not indexed')) {
       return (
         <div className="bg-amber-600/5 border-t border-amber-600/20 px-4 py-3 text-xs text-amber-400">
-          Repository not indexed — index it from the Repositories page to get code context.
+          Repository not indexed. Index it from Repositories to use its code context.
         </div>
       )
     }
@@ -83,16 +83,16 @@ function ContextPanel({ context, loading, filePath }) {
           <line x1="12" y1="16" x2="12" y2="12" />
           <line x1="12" y1="8" x2="12.01" y2="8" />
         </svg>
-        <span className="text-xs font-semibold text-surface-300 uppercase tracking-wider">Context</span>
+        <span className="text-xs font-semibold text-surface-300 ">Context</span>
         {symbols.length > 0 && (
-          <span className="text-[10px] text-surface-500 ml-auto">{symbols.length} symbols</span>
+          <span className="text-xs text-surface-500 ml-auto">{symbols.length} symbols</span>
         )}
       </div>
 
       <div className="p-3 space-y-3 text-xs">
         {arch && (
-          <div className="bg-surface-900/50 rounded-lg p-3 space-y-2">
-            <h4 className="text-[10px] font-semibold text-surface-500 uppercase tracking-wider">Project</h4>
+          <div className="bg-surface-900/50 rounded-md p-3 space-y-2">
+            <h4 className="text-xs font-semibold text-surface-500 ">Project</h4>
             <div className="flex flex-wrap gap-x-4 gap-y-1">
               {arch.languages?.length > 0 && (
                 <span className="text-surface-400">
@@ -116,7 +116,7 @@ function ContextPanel({ context, loading, filePath }) {
 
         {symbols.length > 0 ? (
           <div className="space-y-1">
-            <h4 className="text-[10px] font-semibold text-surface-500 uppercase tracking-wider">Symbols in this file</h4>
+            <h4 className="text-xs font-semibold text-surface-500 ">Symbols in this file</h4>
             <div className="space-y-1">
               {symbols.map((s, i) => (
                 <div key={i} className="flex items-center gap-2 bg-surface-900/30 rounded px-2 py-1.5">
@@ -174,9 +174,9 @@ function TestResultsPanel({ testCases, generating, onGenerate }) {
           <path d="M9 11l3 3L22 4" />
           <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11" />
         </svg>
-        <span className="text-xs font-semibold text-surface-300 uppercase tracking-wider">Generated Tests</span>
+        <span className="text-xs font-semibold text-surface-300 ">Generated Tests</span>
         {testCases.functional && (
-          <span className="text-[10px] text-surface-500 ml-auto">
+          <span className="text-xs text-surface-500 ml-auto">
             {testCases.functional.length + testCases.edge_cases.length + testCases.security.length} cases
           </span>
         )}
@@ -187,14 +187,14 @@ function TestResultsPanel({ testCases, generating, onGenerate }) {
           if (cases.length === 0) return null
           return (
             <div key={key} className="space-y-1">
-              <h4 className="text-[10px] font-semibold text-surface-500 uppercase tracking-wider">
+              <h4 className="text-xs font-semibold text-surface-500 ">
                 <Badge variant={meta.variant}>{meta.label}</Badge>
                 <span className="ml-2 text-surface-600 font-normal normal-case">{cases.length} tests</span>
               </h4>
               <div className="space-y-1">
                 {cases.map((tc, i) => (
                   <div key={i} className="flex items-start gap-2 bg-surface-900/30 rounded px-2 py-1.5">
-                    <span className="text-surface-600 font-mono text-[10px] mt-0.5 flex-shrink-0">
+                    <span className="text-surface-600 font-mono text-xs mt-0.5 flex-shrink-0">
                       {String(i + 1).padStart(2, '0')}
                     </span>
                     <span className="text-surface-200 leading-relaxed">{tc}</span>
@@ -238,33 +238,33 @@ function ExecutionPanel({ result, generating, onExecute }) {
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="text-blue-400">
           <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
         </svg>
-        <span className="text-xs font-semibold text-surface-300 uppercase tracking-wider">Execution Results</span>
+        <span className="text-xs font-semibold text-surface-300 ">Execution Results</span>
       </div>
       <div className="p-3 space-y-3 text-xs">
-        <div className="flex items-center gap-4 bg-surface-900/50 rounded-lg p-3">
+        <div className="flex items-center gap-4 bg-surface-900/50 rounded-md p-3">
           <div className="text-center">
             <div className="text-lg font-bold text-surface-100">{summary.total}</div>
-            <div className="text-[10px] text-surface-500 uppercase">Total</div>
+            <div className="text-xs text-surface-500">Total</div>
           </div>
           <div className="text-center">
             <div className="text-lg font-bold text-emerald-400">{summary.passed}</div>
-            <div className="text-[10px] text-surface-500 uppercase">Passed</div>
+            <div className="text-xs text-surface-500">Passed</div>
           </div>
           <div className="text-center">
             <div className="text-lg font-bold text-red-400">{summary.failed}</div>
-            <div className="text-[10px] text-surface-500 uppercase">Failed</div>
+            <div className="text-xs text-surface-500">Failed</div>
           </div>
         </div>
 
         {failedTests.length > 0 && (
           <div className="space-y-1">
-            <h4 className="text-[10px] font-semibold text-red-400 uppercase tracking-wider">Failed</h4>
+            <h4 className="text-xs font-semibold text-red-400 ">Failed</h4>
             {failedTests.map((t, i) => (
               <div key={i} className="flex items-start gap-2 bg-red-900/10 rounded px-2 py-1.5">
                 <Badge variant="danger">FAIL</Badge>
                 <div className="min-w-0">
                   <span className="text-surface-200 leading-relaxed block">{t.test_case}</span>
-                  <span className="text-red-400/70 text-[10px]">{t.remarks}</span>
+                  <span className="text-red-400/70 text-xs">{t.remarks}</span>
                 </div>
               </div>
             ))}
@@ -273,13 +273,13 @@ function ExecutionPanel({ result, generating, onExecute }) {
 
         {passedTests.length > 0 && (
           <div className="space-y-1">
-            <h4 className="text-[10px] font-semibold text-emerald-400 uppercase tracking-wider">Passed</h4>
+            <h4 className="text-xs font-semibold text-emerald-400 ">Passed</h4>
             {passedTests.map((t, i) => (
               <div key={i} className="flex items-start gap-2 bg-emerald-900/5 rounded px-2 py-1.5">
                 <Badge variant="success">PASS</Badge>
                 <div className="min-w-0">
                   <span className="text-surface-200 leading-relaxed block">{t.test_case}</span>
-                  <span className="text-surface-500 text-[10px]">{t.remarks}</span>
+                  <span className="text-surface-500 text-xs">{t.remarks}</span>
                 </div>
               </div>
             ))}
@@ -311,7 +311,7 @@ function ReportPanel({ reportText, generating, onGenerate, onDownload }) {
           <line x1="16" y1="13" x2="8" y2="13" />
           <line x1="16" y1="17" x2="8" y2="17" />
         </svg>
-        <span className="text-xs font-semibold text-surface-300 uppercase tracking-wider">Report</span>
+        <span className="text-xs font-semibold text-surface-300 ">Report</span>
         <div className="ml-auto">
           <Button variant="secondary" size="xs" onClick={onDownload}>
             Download Report
@@ -319,7 +319,7 @@ function ReportPanel({ reportText, generating, onGenerate, onDownload }) {
         </div>
       </div>
       <div className="p-3">
-        <pre className="text-xs text-surface-300 font-mono whitespace-pre-wrap leading-relaxed bg-surface-900/30 rounded-lg p-3 max-h-80 overflow-y-auto">{reportText}</pre>
+        <pre className="text-xs text-surface-300 font-mono whitespace-pre-wrap leading-relaxed bg-surface-900/30 rounded-md p-3 max-h-80 overflow-y-auto">{reportText}</pre>
       </div>
     </div>
   )
@@ -609,15 +609,15 @@ export default function RepositoryExplorer() {
       {error && (
         <div className="bg-red-600/10 border-b border-red-600/20 px-6 py-2 text-sm text-red-400 flex items-center justify-between">
           <span>{error}</span>
-          <button onClick={() => setError(null)} className="text-red-400/60 hover:text-red-400 ml-4">✕</button>
+          <button onClick={() => setError(null)} className="text-red-400/60 hover:text-red-400 ml-4">x</button>
         </div>
       )}
 
       <div className="flex-1 flex min-h-0">
         <div className="w-72 flex-shrink-0 border-r border-surface-800 overflow-y-auto bg-surface-950 p-3">
           <div className="flex items-center justify-between mb-3">
-            <h2 className="text-xs font-semibold text-surface-500 uppercase tracking-wider">Files</h2>
-            {tree && <span className="text-[10px] text-surface-600">{tree.length} items</span>}
+            <h2 className="text-xs font-semibold text-surface-500 ">Files</h2>
+            {tree && <span className="text-xs text-surface-600">{tree.length} items</span>}
           </div>
 
           {allSupportedFiles.length > 0 && (
@@ -672,7 +672,7 @@ export default function RepositoryExplorer() {
                     {selectedFiles.size > 1 ? ` (${selectedFiles.size} files)` : ''}
                   </Button>
                 ) : (
-                  <span className="text-[10px] text-surface-500 italic">
+                  <span className="text-xs text-surface-500 italic">
                     Test generation not available for this file type
                   </span>
                 )}

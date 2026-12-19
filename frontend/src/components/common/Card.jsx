@@ -2,7 +2,7 @@ export function Card({ children, className = '', padding = true, hover = false, 
   return (
     <div
       onClick={onClick}
-      className={`bg-surface-900 border border-surface-700/50 rounded-xl ${
+      className={`bg-surface-900 border border-surface-700/50 rounded-md ${
         padding ? 'p-5' : ''
       } ${hover ? 'hover:border-surface-600 cursor-pointer transition-colors' : ''} ${className}`}
     >
@@ -14,7 +14,7 @@ export function Card({ children, className = '', padding = true, hover = false, 
 export function CardHeader({ title, action }) {
   return (
     <div className="flex items-center justify-between mb-4">
-      <h3 className="text-sm font-semibold text-surface-200 uppercase tracking-wider">{title}</h3>
+      <h3 className="text-sm font-semibold text-surface-200">{title}</h3>
       {action}
     </div>
   )

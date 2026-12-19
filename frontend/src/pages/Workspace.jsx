@@ -307,7 +307,7 @@ export default function Workspace() {
           severity: 'none',
           suggested_fix: 'No fix needed.',
         })
-        addLog('No crash detected — skipping AI analysis', 'info')
+        addLog('No crash detected. Skipping analysis.', 'info')
       }
       setActiveTab('crash')
 
@@ -392,19 +392,19 @@ export default function Workspace() {
   return (
     <div className="flex-1 flex flex-col min-h-0">
       <div className="flex-1 flex min-h-0">
-        <div className="flex-1 flex flex-col min-h-0 p-4 gap-3">
+        <div className="flex-1 flex flex-col min-h-0 p-5 gap-4">
           <div className="flex items-center gap-3">
             <input
               type="text"
               value={projectName}
               onChange={e => setProjectName(e.target.value)}
               placeholder="Project name..."
-              className="flex-1 bg-surface-900 border border-surface-700 rounded-lg px-3 py-1.5 text-sm text-surface-200 placeholder-surface-600 focus:outline-none focus:border-accent-500/50"
+              className="flex-1 bg-surface-900 border border-surface-700 rounded-md px-3 py-1.5 text-sm text-surface-200 placeholder-surface-600 focus:outline-none focus:border-accent-500/50"
             />
             <select
               value={language}
               onChange={e => setLanguage(e.target.value)}
-              className="bg-surface-900 border border-surface-700 rounded-lg px-3 py-1.5 text-sm text-surface-200 focus:outline-none focus:border-accent-500/50"
+              className="bg-surface-900 border border-surface-700 rounded-md px-3 py-1.5 text-sm text-surface-200 focus:outline-none focus:border-accent-500/50"
             >
               <option value="">Auto-detect</option>
               <option value="cpp">C++</option>
@@ -424,7 +424,7 @@ export default function Workspace() {
               placeholder={`Describe the software you want to test...
 
 Example: Build a banking API with deposit, withdraw, and balance check functionality`}
-              className="w-full h-full bg-surface-900 border border-surface-700 rounded-xl p-4 text-sm text-surface-200 placeholder-surface-600 resize-none focus:outline-none focus:border-accent-500/50 font-mono overflow-y-auto"
+              className="w-full h-full bg-surface-900 border border-surface-700 rounded-md p-4 text-sm text-surface-200 placeholder-surface-600 resize-none focus:outline-none focus:border-accent-500/50 font-mono overflow-y-auto"
             />
           </div>
 
@@ -443,19 +443,19 @@ Example: Build a banking API with deposit, withdraw, and balance check functiona
           </div>
 
           {error && (
-            <div className="bg-red-600/10 border border-red-600/20 rounded-lg p-3 text-sm text-red-400">
+            <div className="bg-red-600/10 border border-red-600/20 rounded-md p-3 text-sm text-red-400">
               {error}
             </div>
           )}
 
           {copiedToast && (
-            <div className="bg-accent-600/15 border border-accent-600/30 rounded-lg px-4 py-2 text-sm text-accent-400 flex items-center gap-2">
+            <div className="bg-accent-600/15 border border-accent-600/30 rounded-md px-4 py-2 text-sm text-accent-400 flex items-center gap-2">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polyline points="20 6 9 17 4 12" /></svg>
               {copiedToast}
             </div>
           )}
 
-          <div className="flex gap-1 bg-surface-900 rounded-lg p-1 self-start">
+          <div className="flex gap-1 bg-surface-900 rounded-md p-1 self-start">
             {tabs.filter(t => !t.disabled).length > 0 ? tabs.filter(t => !t.disabled).map(tab => (
               <button
                 key={tab.id}
@@ -471,7 +471,7 @@ Example: Build a banking API with deposit, withdraw, and balance check functiona
             )}
           </div>
 
-          <div className="flex-1 min-h-0 rounded-xl border border-surface-800 overflow-hidden bg-surface-950 relative">
+          <div className="flex-1 min-h-0 rounded-md border border-surface-800 overflow-hidden bg-surface-950 relative">
             {activeTab === 'code' && generatedCode && (
               <div className="h-full flex flex-col">
                 <div className="flex items-center justify-between px-4 py-2 bg-surface-900 border-b border-surface-800">
@@ -518,14 +518,14 @@ Example: Build a banking API with deposit, withdraw, and balance check functiona
                   {programOutput.success ? (
                     <>
                       <div className="flex gap-3">
-                        <div className="bg-surface-900 rounded-lg px-3 py-2 text-center flex-1">
-                          <p className="text-xs text-surface-500 uppercase tracking-wider">Exit Code</p>
+                        <div className="bg-surface-900 rounded-md px-3 py-2 text-center flex-1">
+                          <p className="text-xs text-surface-500 ">Exit Code</p>
                           <p className={`text-lg font-bold mt-1 ${programOutput.exit_code === 0 ? 'text-accent-400' : 'text-red-400'}`}>
                             {programOutput.exit_code}
                           </p>
                         </div>
-                        <div className="bg-surface-900 rounded-lg px-3 py-2 text-center flex-1">
-                          <p className="text-xs text-surface-500 uppercase tracking-wider">Time</p>
+                        <div className="bg-surface-900 rounded-md px-3 py-2 text-center flex-1">
+                          <p className="text-xs text-surface-500 ">Time</p>
                           <p className="text-lg font-bold mt-1 text-surface-200">
                             {programOutput.execution_time.toFixed(3)}s
                           </p>
@@ -533,34 +533,34 @@ Example: Build a banking API with deposit, withdraw, and balance check functiona
                       </div>
                       {programOutput.output && (
                         <div>
-                          <h4 className="text-xs font-semibold text-accent-400 uppercase tracking-wider mb-1.5">stdout</h4>
-                          <pre className="bg-surface-900 text-surface-300 rounded-lg p-3 text-xs font-mono whitespace-pre-wrap overflow-auto max-h-64">{programOutput.output || '(no output)'}</pre>
+                          <h4 className="text-xs font-semibold text-accent-400  mb-1.5">stdout</h4>
+                          <pre className="bg-surface-900 text-surface-300 rounded-md p-3 text-xs font-mono whitespace-pre-wrap overflow-auto max-h-64">{programOutput.output || '(no output)'}</pre>
                         </div>
                       )}
                       {programOutput.errors && (
                         <div>
-                          <h4 className="text-xs font-semibold text-red-400 uppercase tracking-wider mb-1.5">stderr</h4>
-                          <pre className="bg-red-600/5 border border-red-600/20 text-red-300 rounded-lg p-3 text-xs font-mono whitespace-pre-wrap overflow-auto max-h-32">{programOutput.errors}</pre>
+                          <h4 className="text-xs font-semibold text-red-400  mb-1.5">stderr</h4>
+                          <pre className="bg-red-600/5 border border-red-600/20 text-red-300 rounded-md p-3 text-xs font-mono whitespace-pre-wrap overflow-auto max-h-32">{programOutput.errors}</pre>
                         </div>
                       )}
                     </>
                   ) : (
                     <>
                       <div className="flex gap-3">
-                        <div className="bg-surface-900 rounded-lg px-3 py-2 text-center flex-1">
-                          <p className="text-xs text-surface-500 uppercase tracking-wider">Compiler Exit Code</p>
+                        <div className="bg-surface-900 rounded-md px-3 py-2 text-center flex-1">
+                          <p className="text-xs text-surface-500 ">Compiler Exit Code</p>
                           <p className="text-lg font-bold mt-1 text-red-400">{programOutput.exit_code}</p>
                         </div>
-                        <div className="bg-surface-900 rounded-lg px-3 py-2 text-center flex-1">
-                          <p className="text-xs text-surface-500 uppercase tracking-wider">Compile Time</p>
+                        <div className="bg-surface-900 rounded-md px-3 py-2 text-center flex-1">
+                          <p className="text-xs text-surface-500 ">Compile Time</p>
                           <p className="text-lg font-bold mt-1 text-surface-200">
                             {programOutput.execution_time.toFixed(3)}s
                           </p>
                         </div>
                       </div>
                       <div>
-                        <h4 className="text-xs font-semibold text-red-400 uppercase tracking-wider mb-1.5">Compiler Errors</h4>
-                        <pre className="bg-red-600/5 border border-red-600/20 text-red-300 rounded-lg p-3 text-xs font-mono whitespace-pre-wrap overflow-auto max-h-96">{programOutput.errors}</pre>
+                        <h4 className="text-xs font-semibold text-red-400  mb-1.5">Compiler Errors</h4>
+                        <pre className="bg-red-600/5 border border-red-600/20 text-red-300 rounded-md p-3 text-xs font-mono whitespace-pre-wrap overflow-auto max-h-96">{programOutput.errors}</pre>
                       </div>
                     </>
                   )}
@@ -602,10 +602,10 @@ Example: Build a banking API with deposit, withdraw, and balance check functiona
               <div className="p-4 overflow-y-auto h-full space-y-4">
                 {['functional', 'edge_cases', 'security'].map(cat => (
                   <div key={cat}>
-                    <h4 className="text-xs font-semibold text-accent-400 uppercase tracking-wider mb-2">{cat.replace('_', ' ')}</h4>
+                    <h4 className="text-xs font-semibold text-accent-400  mb-2">{cat.replace('_', ' ')}</h4>
                     <div className="space-y-1.5">
                       {testResults[cat]?.map((t, i) => (
-                        <div key={i} className="flex items-start gap-2 text-sm text-surface-300 bg-surface-900/50 rounded-lg px-3 py-2">
+                        <div key={i} className="flex items-start gap-2 text-sm text-surface-300 bg-surface-900/50 rounded-md px-3 py-2">
                           <span className="text-accent-500 mt-0.5">•</span>
                           <span>{t}</span>
                         </div>
@@ -624,19 +624,19 @@ Example: Build a banking API with deposit, withdraw, and balance check functiona
                     { label: 'Failed', value: executionResults.summary.failed, color: 'text-red-400' },
                     { label: 'Rate', value: `${successRate(executionResults.summary.passed, executionResults.summary.total)}%`, color: 'text-accent-400' },
                   ].map(s => (
-                    <div key={s.label} className="bg-surface-900 rounded-lg px-4 py-3 flex-1 text-center">
-                      <p className="text-xs text-surface-500 uppercase tracking-wider">{s.label}</p>
-                      <p className={`text-xl font-bold mt-1 ${s.color}`}>{s.value}</p>
+                    <div key={s.label} className="bg-surface-900 rounded-md px-4 py-3 flex-1 text-center">
+                      <p className="text-xs text-surface-500 ">{s.label}</p>
+                      <p className={`text-2xl font-semibold mt-1 ${s.color}`}>{s.value}</p>
                     </div>
                   ))}
                 </div>
                 {['functional', 'edge_cases', 'security'].map(cat => (
                   executionResults[cat]?.length > 0 && (
                     <div key={cat}>
-                      <h4 className="text-xs font-semibold text-accent-400 uppercase tracking-wider mb-2">{cat.replace('_', ' ')}</h4>
+                      <h4 className="text-xs font-semibold text-accent-400  mb-2">{cat.replace('_', ' ')}</h4>
                       <div className="space-y-1">
                         {executionResults[cat].map((t, i) => (
-                          <div key={i} className={`flex items-center gap-2 text-sm rounded-lg px-3 py-2 ${
+                          <div key={i} className={`flex items-center gap-2 text-sm rounded-md px-3 py-2 ${
                             t.status === 'PASS' ? 'bg-accent-600/5 text-accent-300' : 'bg-red-600/5 text-red-300'
                           }`}>
                             <Badge variant={t.status === 'PASS' ? 'success' : 'danger'}>{t.status}</Badge>
@@ -664,8 +664,8 @@ Example: Build a banking API with deposit, withdraw, and balance check functiona
                 )}
                 {crashResult?.backtrace?.length > 0 && (
                   <div>
-                    <h4 className="text-xs font-semibold text-surface-400 uppercase tracking-wider mb-2">Backtrace</h4>
-                    <div className="bg-surface-900 rounded-lg p-3 font-mono text-xs space-y-1">
+                    <h4 className="text-xs font-semibold text-surface-400  mb-2">Backtrace</h4>
+                    <div className="bg-surface-900 rounded-md p-3 font-mono text-xs space-y-1">
                       {crashResult.backtrace.map((f, i) => (
                         <div key={i} className="text-surface-300">
                           <span className="text-accent-500">#{f.frame}</span>{' '}
@@ -683,8 +683,8 @@ Example: Build a banking API with deposit, withdraw, and balance check functiona
                     { label: 'Severity', value: crashReport.severity, badge: crashReport.severity === 'critical' ? 'danger' : 'warning' },
                     { label: 'Suggested Fix', value: crashReport.suggested_fix },
                   ].map(f => (
-                    <div key={f.label} className="bg-surface-900 rounded-lg p-3">
-                      <p className="text-xs text-surface-500 uppercase tracking-wider mb-1">{f.label}</p>
+                    <div key={f.label} className="bg-surface-900 rounded-md p-3">
+                      <p className="text-xs text-surface-500  mb-1">{f.label}</p>
                       {f.badge ? (
                         <Badge variant={f.badge}>{f.value}</Badge>
                       ) : (
@@ -712,7 +712,7 @@ Example: Build a banking API with deposit, withdraw, and balance check functiona
                 >{t.label}</button>
               ))}
             </div>
-            <div className="bg-surface-950 border border-surface-800 rounded-lg h-24 overflow-y-auto p-3">
+            <div className="bg-surface-950 border border-surface-800 rounded-md h-24 overflow-y-auto p-3">
               {activeBottomTab === 'timeline' ? (
                 timeline.length === 0 ? (
                   <p className="text-xs text-surface-600">No timeline entries yet</p>
@@ -749,7 +749,7 @@ Example: Build a banking API with deposit, withdraw, and balance check functiona
 
         {projectStats && (
           <div className="w-64 flex-shrink-0 border-l border-surface-800 p-4 overflow-y-auto space-y-4">
-            <h3 className="text-xs font-semibold text-surface-400 uppercase tracking-wider">Project Stats</h3>
+            <h3 className="text-xs font-semibold text-surface-400 ">Project Stats</h3>
             {[
               { label: 'Name', value: projectStats.project_name },
               { label: 'Language', value: projectStats.language || 'auto' },
@@ -772,7 +772,7 @@ Example: Build a banking API with deposit, withdraw, and balance check functiona
             ))}
             {projectFiles.length > 0 && (
               <div>
-                <h4 className="text-xs font-semibold text-surface-400 uppercase tracking-wider mb-2 mt-4">Files</h4>
+                <h4 className="text-xs font-semibold text-surface-400  mb-2 mt-4">Files</h4>
                 <div className="space-y-1">
                   {projectFiles.map(f => (
                     <div key={f.name} className="flex justify-between items-center text-xs">

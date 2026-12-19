@@ -15,9 +15,9 @@
   --color-surface-100: #343a40;
   --color-surface-200: #495057;
   --color-surface-300: #6c757d;
-  --color-surface-400: #868e96;
-  --color-surface-500: #adb5bd;
-  --color-surface-600: #ced4da;
+  --color-surface-400: #69737d;
+  --color-surface-500: #5e6973;
+  --color-surface-600: #55616b;
   --color-surface-700: #dee2e6;
   --color-surface-800: #e9ecef;
   --color-surface-900: #f8f9fa;
@@ -26,7 +26,7 @@
 
 body {
   margin: 0;
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }

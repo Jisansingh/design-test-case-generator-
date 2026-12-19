@@ -1,13 +1,11 @@
 import { useState, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useProjects } from '../hooks/useProjects'
-import { Card } from '../components/common/Card'
-import { Badge } from '../components/common/Badge'
 import { Button } from '../components/common/Button'
 import { PageSpinner } from '../components/common/Spinner'
 import { EmptyState } from '../components/common/EmptyState'
 import { Modal } from '../components/common/Modal'
-import { formatDate, statusLabel, languageColor } from '../utils/formatters'
+import { formatDate, statusLabel } from '../utils/formatters'
 
 export default function Projects() {
   const navigate = useNavigate()
@@ -51,10 +49,10 @@ export default function Projects() {
   if (loading) return <PageSpinner />
 
   return (
-    <div className="flex-1 overflow-y-auto p-6 space-y-6">
+    <div className="flex-1 overflow-y-auto px-8 py-8 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-surface-100">Projects</h1>
+          <h1 className="text-2xl font-semibold text-surface-100">Projects</h1>
           <p className="text-sm text-surface-500 mt-1">{projects.length} total projects</p>
         </div>
         <Button variant="primary" onClick={() => navigate('/workspace')}>
@@ -69,11 +67,11 @@ export default function Projects() {
           <input
             type="text" value={search} onChange={e => setSearch(e.target.value)}
             placeholder="Search projects..."
-            className="w-full bg-surface-900 border border-surface-700 rounded-lg pl-9 pr-3 py-1.5 text-sm text-surface-200 placeholder-surface-600 focus:outline-none focus:border-accent-500/50"
+            className="w-full bg-surface-900 border border-surface-700 rounded-md pl-9 pr-3 py-1.5 text-sm text-surface-200 placeholder-surface-600 focus:outline-none focus:border-accent-500/50"
           />
         </div>
         <select value={filterLang} onChange={e => setFilterLang(e.target.value)}
-          className="bg-surface-900 border border-surface-700 rounded-lg px-3 py-1.5 text-sm text-surface-200 focus:outline-none focus:border-accent-500/50"
+          className="bg-surface-900 border border-surface-700 rounded-md px-3 py-1.5 text-sm text-surface-200 focus:outline-none focus:border-accent-500/50"
         >
           <option value="">All</option>
           {langs.map(l => <option key={l} value={l}>{FILTER_LABELS[l] || l || 'auto'}</option>)}
@@ -92,32 +90,29 @@ export default function Projects() {
           action={!search && !filterLang ? <Button variant="primary" onClick={() => navigate('/workspace')}>Go to Workspace</Button> : null}
         />
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+        <>
+        <div className="hidden md:grid md:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))_auto] gap-5 border-b border-surface-700 py-2 text-xs text-surface-500">
+          <span>Project</span><span>Language</span><span>Status</span><span>Tests</span><span>Pass rate</span><span />
+        </div>
+        <div className="divide-y divide-surface-700 border-b border-surface-700">
           {filtered.map((p, i) => (
-            <Card key={p.project_name || i} hover onClick={() => navigate(`/projects/${encodeURIComponent(p.project_name)}`)}>
-              <div className="flex items-start justify-between mb-3">
-                <div className="min-w-0 flex-1">
-                  <h3 className="text-sm font-semibold text-surface-200 truncate">{p.project_name}</h3>
-                  <p className="text-xs text-surface-500 mt-0.5">{formatDate(p.created_at)}</p>
-                </div>
-                <Badge variant={p.status === 'report_generated' ? 'success' : 'default'}>{statusLabel(p.status)}</Badge>
+            <article key={p.project_name || i} className="grid grid-cols-1 md:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))_auto] items-center gap-3 md:gap-5 py-4">
+              <div className="min-w-0">
+                <h3 className="text-sm font-semibold text-surface-200 truncate">{p.project_name}</h3>
+                <p className="text-xs text-surface-500 mt-1">{formatDate(p.created_at)}</p>
               </div>
-              <div className="flex items-center gap-3 text-xs text-surface-500">
-                <span className={languageColor(p.language)}>{p.language || 'auto'}</span>
-                <span>{p.generated_tests || 0} tests</span>
-                <span className={p.success_rate >= 50 ? 'text-accent-400' : 'text-red-400'}>{p.success_rate || 0}% pass</span>
+              <p className="text-sm text-surface-500">{p.language || 'Auto'}</p>
+              <p className="text-sm text-surface-500">{statusLabel(p.status)}</p>
+              <p className="text-sm text-surface-500">{p.generated_tests || 0}</p>
+              <p className={p.success_rate >= 50 ? 'text-sm text-accent-700' : 'text-sm text-surface-500'}>{p.success_rate || 0}% passed</p>
+              <div className="flex gap-2">
+                <Button variant="secondary" size="xs" onClick={() => navigate('/projects/' + encodeURIComponent(p.project_name))}>Open</Button>
+                <Button variant="danger" size="xs" onClick={() => setDeleteTarget(p.project_name)}>Delete</Button>
               </div>
-              <div className="flex gap-2 mt-3 pt-3 border-t border-surface-800">
-                <Button variant="secondary" size="xs" className="flex-1" onClick={(e) => { e.stopPropagation(); navigate(`/projects/${encodeURIComponent(p.project_name)}`) }}>
-                  Open
-                </Button>
-                <Button variant="danger" size="xs" onClick={(e) => { e.stopPropagation(); setDeleteTarget(p.project_name) }}>
-                  Delete
-                </Button>
-              </div>
-            </Card>
+            </article>
           ))}
         </div>
+        </>
       )}
 
       <Modal open={!!deleteTarget} onClose={() => setDeleteTarget(null)} title="Delete Project">

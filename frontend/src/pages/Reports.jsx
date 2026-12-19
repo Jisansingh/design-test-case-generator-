@@ -1,7 +1,6 @@
 import { useState, useMemo } from 'react'
 import { useReports } from '../hooks/useReports'
 import { getReport } from '../api'
-import { Card } from '../components/common/Card'
 import { Button } from '../components/common/Button'
 import { PageSpinner, Spinner } from '../components/common/Spinner'
 import { EmptyState } from '../components/common/EmptyState'
@@ -56,10 +55,10 @@ export default function Reports() {
   if (loading) return <PageSpinner />
 
   return (
-    <div className="flex-1 overflow-y-auto p-6 space-y-6">
+    <div className="flex-1 overflow-y-auto px-8 py-8 space-y-6">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl font-bold text-surface-100">Reports</h1>
+          <h1 className="text-2xl font-semibold text-surface-100">Reports</h1>
           <p className="text-sm text-surface-500 mt-1">{reports.length} total reports</p>
         </div>
         <Button variant="ghost" size="sm" onClick={refresh}>Refresh</Button>
@@ -71,7 +70,7 @@ export default function Reports() {
           <input
             type="text" value={search} onChange={e => setSearch(e.target.value)}
             placeholder="Search reports by project..."
-            className="w-full bg-surface-900 border border-surface-700 rounded-lg pl-9 pr-3 py-1.5 text-sm text-surface-200 placeholder-surface-600 focus:outline-none focus:border-accent-500/50"
+            className="w-full bg-surface-900 border border-surface-700 rounded-md pl-9 pr-3 py-1.5 text-sm text-surface-200 placeholder-surface-600 focus:outline-none focus:border-accent-500/50"
           />
         </div>
       </div>
@@ -84,33 +83,31 @@ export default function Reports() {
           action={!search ? <Button variant="primary" onClick={() => window.location.href = '/workspace'}>Go to Workspace</Button> : null}
         />
       ) : (
-        <div className="space-y-3">
+        <ul className="divide-y divide-surface-700 border-y border-surface-700">
           {filtered.map(r => (
-            <Card key={r.project_name + r.generated_at} hover onClick={() => openReport(r.project_name)}>
-              <div className="flex items-center justify-between">
-                <div className="min-w-0 flex-1">
-                  <h3 className="text-sm font-semibold text-surface-200 truncate">{r.project_name}</h3>
-                  <div className="flex items-center gap-3 mt-1 text-xs text-surface-500">
-                    <span>{formatDate(r.generated_at)}</span>
-                    <span>{r.report_file}</span>
-                    <span>{r.size ? `${(r.size / 1024).toFixed(1)} KB` : ''}</span>
-                  </div>
-                </div>
-                <div className="flex gap-2 ml-4" onClick={e => e.stopPropagation()}>
-                  <Button variant="secondary" size="xs" onClick={() => openReport(r.project_name)}>View</Button>
-                  <Button variant="danger" size="xs" onClick={() => { setSelected(r.project_name); setShowDelete(true) }}>Delete</Button>
+            <li key={r.project_name + r.generated_at} className="flex flex-wrap items-center justify-between gap-4 py-4">
+              <div className="min-w-0">
+                <h3 className="text-sm font-semibold text-surface-200 truncate">{r.project_name}</h3>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 text-xs text-surface-500">
+                  <span>{formatDate(r.generated_at)}</span>
+                  <span>{r.report_file}</span>
+                  {r.size > 0 && <span>{(r.size / 1024).toFixed(1)} KB</span>}
                 </div>
               </div>
-            </Card>
+              <div className="flex gap-2">
+                <Button variant="secondary" size="xs" onClick={() => openReport(r.project_name)}>View</Button>
+                <Button variant="danger" size="xs" onClick={() => { setSelected(r.project_name); setShowDelete(true) }}>Delete</Button>
+              </div>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
 
       <Modal open={!!selected && !showDelete} onClose={closeReport} title={selected}>
         {loadingContent ? (
           <div className="flex items-center justify-center py-12"><Spinner /></div>
         ) : (
-          <pre className="text-xs text-surface-300 font-mono whitespace-pre-wrap max-h-96 overflow-y-auto bg-surface-950 rounded-lg p-4">{reportContent}</pre>
+          <pre className="text-xs text-surface-300 font-mono whitespace-pre-wrap max-h-96 overflow-y-auto bg-surface-950 rounded-md p-4">{reportContent}</pre>
         )}
         <div className="flex justify-end mt-4">
           <Button variant="secondary" onClick={closeReport}>Close</Button>

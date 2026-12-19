@@ -1,5 +1,5 @@
 export function formatDate(iso) {
-  if (!iso) return '—'
+  if (!iso) return 'Not available'
   const d = new Date(iso)
   return d.toLocaleDateString('en-US', {
     month: 'short', day: 'numeric', year: 'numeric',
@@ -8,7 +8,7 @@ export function formatDate(iso) {
 }
 
 export function formatDuration(sec) {
-  if (!sec) return '—'
+  if (!sec) return 'Not available'
   const n = parseFloat(sec)
   if (n < 1) return `${(n * 1000).toFixed(0)} ms`
   return `${n.toFixed(2)} s`

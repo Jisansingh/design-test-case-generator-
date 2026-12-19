@@ -1,8 +1,8 @@
 export function Button({ children, variant = 'primary', size = 'sm', disabled, onClick, className = '', loading }) {
-  const base = 'inline-flex items-center justify-center gap-2 font-medium rounded-lg transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-accent-500/30 disabled:opacity-40 disabled:cursor-not-allowed'
+  const base = 'inline-flex items-center justify-center gap-2 font-medium rounded-md transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-700 disabled:opacity-40 disabled:cursor-not-allowed'
 
   const variants = {
-    primary: 'bg-accent-600 hover:bg-accent-500 text-white shadow-sm',
+    primary: 'bg-accent-600 hover:bg-accent-500 text-white',
     secondary: 'bg-surface-800 hover:bg-surface-700 text-surface-200 border border-surface-700',
     ghost: 'bg-transparent hover:bg-surface-800 text-surface-300',
     danger: 'bg-red-600/10 hover:bg-red-600/20 text-red-400 border border-red-600/20',
