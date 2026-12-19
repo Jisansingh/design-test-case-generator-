@@ -4,10 +4,40 @@ import os
 import re
 from dotenv import load_dotenv
 from groq import Groq
+from app.config import get_groq_model
 
 load_dotenv()
 
-client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+_groq_client = None
+
+
+def _get_groq_client():
+    global _groq_client
+    if _groq_client is None:
+        _groq_client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+    return _groq_client
+
+
+class _LazyCompletions:
+    def create(self, *args, **kwargs):
+        return _get_groq_client().chat.completions.create(*args, **kwargs)
+
+
+class _LazyChat:
+    def __init__(self):
+        self.completions = _LazyCompletions()
+
+
+class _LazyClient:
+    def __init__(self):
+        self.chat = _LazyChat()
+
+
+client = _LazyClient()
+
+
+def _get_client():
+    return client
 
 logger = logging.getLogger(__name__)
 
@@ -270,13 +300,15 @@ def analyze_backtrace(backtrace: list, code: str = None, signal: int = None, std
 
     for attempt in range(2):
         try:
-            resp = client.chat.completions.create(
-                model="llama-3.1-8b-instant",
+            resp = _get_client().chat.completions.create(
+                model=get_groq_model(),
                 messages=[
                     {"role": "system", "content": BACKTRACE_ANALYSIS_PROMPT},
                     {"role": "user", "content": user_prompt},
                 ],
                 temperature=TEMPERATURE,
+                reasoning_effort="low",
+                max_completion_tokens=8192,
             )
             raw = resp.choices[0].message.content
             data = _extract_json(raw)

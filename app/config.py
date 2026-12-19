@@ -3,7 +3,14 @@ from pathlib import Path
 
 WORKSPACE_DIR = Path(os.getenv("WORKSPACE_DIR", "workspace"))
 LOGS_DIR = Path(os.getenv("LOGS_DIR", "logs"))
-LLM_MODEL = "llama-3.1-8b-instant"
+GROQ_MODEL_DEFAULT = "openai/gpt-oss-20b"
+
+
+def get_groq_model() -> str:
+    """Return the configured Groq model, defaulting to the supported GPT-OSS model."""
+    return os.getenv("GROQ_MODEL") or GROQ_MODEL_DEFAULT
+
+
 LLM_TEMPERATURE = 0.5
 CRASH_TEMPERATURE = 0.3
 SUPPORTED_LANGUAGES = {"c", "cpp", "python", "java", "javascript", "react"}

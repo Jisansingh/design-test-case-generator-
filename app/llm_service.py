@@ -5,12 +5,43 @@ import re
 from difflib import SequenceMatcher
 from dotenv import load_dotenv
 from groq import Groq
+from app.config import get_groq_model
 
 # Load environment variables (API keys, etc.)
 load_dotenv()
 
-# Initialize Groq client
-client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+# Keep the established client.chat.completions.create patch surface while
+# deferring the real Groq client until a completion is requested.
+_groq_client = None
+
+
+def _get_groq_client():
+    global _groq_client
+    if _groq_client is None:
+        _groq_client = Groq(api_key=os.getenv("GROQ_API_KEY"))
+    return _groq_client
+
+
+class _LazyCompletions:
+    def create(self, *args, **kwargs):
+        return _get_groq_client().chat.completions.create(*args, **kwargs)
+
+
+class _LazyChat:
+    def __init__(self):
+        self.completions = _LazyCompletions()
+
+
+class _LazyClient:
+    def __init__(self):
+        self.chat = _LazyChat()
+
+
+client = _LazyClient()
+
+
+def _get_client():
+    return client
 
 logger = logging.getLogger(__name__)
 
@@ -104,20 +135,21 @@ def generate_test_cases(design: str) -> dict:
     total_prompt_chars = len(SYSTEM_PROMPT) + len(user_prompt)
     logger.info(
         "Groq request prep: system_prompt=%d chars, user_prompt=%d chars, total=%d chars, "
-        "estimated_prompt_tokens=~%d (at 3 chars/token), max_tokens=%d",
+        "estimated_prompt_tokens=~%d (at 3 chars/token), max_completion_tokens=%d",
         len(SYSTEM_PROMPT), len(user_prompt), total_prompt_chars,
-        total_prompt_chars // 3, 4096,
+        total_prompt_chars // 3, 8192,
     )
 
     def _call_llm() -> tuple[str, dict]:
-        resp = client.chat.completions.create(
-            model="llama-3.1-8b-instant",
+        resp = _get_client().chat.completions.create(
+            model=get_groq_model(),
             messages=[
                 {"role": "system", "content": SYSTEM_PROMPT},
                 {"role": "user", "content": user_prompt},
             ],
             temperature=TEMPERATURE,
-            max_tokens=4096,
+            reasoning_effort="low",
+            max_completion_tokens=8192,
         )
         usage = {
             "prompt_tokens": resp.usage.prompt_tokens,
@@ -445,13 +477,15 @@ def _generate_gtest_code(design: str, implementation_code: str) -> str:
 
     for attempt in range(2):
         try:
-            resp = client.chat.completions.create(
-                model="llama-3.1-8b-instant",
+            resp = _get_client().chat.completions.create(
+                model=get_groq_model(),
                 messages=[
                     {"role": "system", "content": GTEST_PROMPT},
                     {"role": "user", "content": user_prompt},
                 ],
                 temperature=TEMPERATURE,
+                reasoning_effort="low",
+                max_completion_tokens=8192,
             )
             raw_output = resp.choices[0].message.content
             gtest_code = _extract_code_block(raw_output)
@@ -493,13 +527,15 @@ def generate_code(design: str, language: str = None) -> dict:
     system_prompt, user_prompt = build_code_prompt(design, lang)
 
     def _call_llm() -> str:
-        resp = client.chat.completions.create(
-            model="llama-3.1-8b-instant",
+        resp = _get_client().chat.completions.create(
+            model=get_groq_model(),
             messages=[
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": user_prompt},
             ],
             temperature=TEMPERATURE,
+            reasoning_effort="low",
+            max_completion_tokens=8192,
         )
         return resp.choices[0].message.content
 
