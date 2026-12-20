@@ -1,135 +1,99 @@
-import { useState } from 'react'
 import { useWorkspace } from '../context/WorkspaceContext'
-import { Card } from '../components/common/Card'
+import { Badge } from '../components/common/Badge'
 import { Button } from '../components/common/Button'
+import { Card } from '../components/common/Card'
+
+const BACKEND_DEFAULT_MODEL = 'openai/gpt-oss-20b'
 
 export default function Settings() {
   const { settings, saveSettings } = useWorkspace()
-  const [defaultLanguage, setDefaultLanguage] = useState(settings.default_language || 'react')
-  const [preferredModel, setPreferredModel] = useState(settings.preferred_model || 'gpt-4')
-  const [autoSave, setAutoSave] = useState(settings.auto_save !== false)
-  const [crashAnalysis, setCrashAnalysis] = useState(settings.crash_analysis !== false)
-  const [darkTheme, setDarkTheme] = useState(settings.dark_theme !== false)
-  const [reportFormat, setReportFormat] = useState(settings.report_format || 'detailed')
-  const [saved, setSaved] = useState(false)
-
-  const handleSave = () => {
-    saveSettings({
-      default_language: defaultLanguage,
-      preferred_model: preferredModel,
-      auto_save: autoSave,
-      crash_analysis: crashAnalysis,
-      dark_theme: darkTheme,
-      report_format: reportFormat,
-    })
-    setSaved(true)
-    setTimeout(() => setSaved(false), 2000)
-  }
+  const isDark = settings.dark_theme !== false
 
   return (
-    <div className="flex-1 overflow-y-auto p-6 space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-bold text-surface-100">Settings</h1>
-          <p className="text-sm text-surface-500 mt-1">Configure your AI Testing Studio preferences</p>
-        </div>
-      </div>
+    <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
+      <header className="pb-3 border-b border-surface-700">
+        <h1 className="text-base font-semibold text-surface-100">Settings</h1>
+        <p className="text-xs text-surface-400 mt-0.5">
+          Console appearance and active verification runtime configuration.
+        </p>
+      </header>
 
-      <Card>
-        <h3 className="text-sm font-semibold text-surface-200 mb-4">Workspace Defaults</h3>
-        <div className="space-y-5">
-          <div>
-            <label className="block text-xs font-medium text-surface-400 mb-1.5">Default Language</label>
-            <select value={defaultLanguage} onChange={e => setDefaultLanguage(e.target.value)}
-              className="w-full max-w-xs bg-surface-900 border border-surface-700 rounded-lg px-3 py-2 text-sm text-surface-200 focus:outline-none focus:border-accent-500/50"
-            >
-              <option value="react">React</option>
-              <option value="python">Python</option>
-              <option value="cpp">C++</option>
-              <option value="c">C</option>
-              <option value="java">Java</option>
-              <option value="javascript">JavaScript</option>
-            </select>
+      <Card className="space-y-4">
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-surface-300">
+          Verification Runtime (Backend)
+        </h2>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+          <div className="border border-surface-700 bg-surface-950 rounded-sm p-3">
+            <div className="text-surface-400">Default Verification Language</div>
+            <div className="mt-1 flex items-center gap-2">
+              <span className="font-mono font-semibold text-surface-100">C / C++</span>
+              <Badge variant="success">Phase B Active</Badge>
+            </div>
+            <p className="text-[11px] text-surface-400 mt-1.5">
+              Trusted fixture pipeline compiles and executes C++17 via g++ with gcov, ASan/UBSan, and cppcheck.
+            </p>
           </div>
 
-          <div>
-            <label className="block text-xs font-medium text-surface-400 mb-1.5">Preferred Model</label>
-            <select value={preferredModel} onChange={e => setPreferredModel(e.target.value)}
-              className="w-full max-w-xs bg-surface-900 border border-surface-700 rounded-lg px-3 py-2 text-sm text-surface-200 focus:outline-none focus:border-accent-500/50"
-            >
-              <option value="gpt-4">GPT-4</option>
-              <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
-              <option value="claude-3">Claude 3</option>
-              <option value="local">Local (Ollama)</option>
-            </select>
+          <div className="border border-surface-700 bg-surface-950 rounded-sm p-3">
+            <div className="text-surface-400">Default LLM Model</div>
+            <div className="mt-1 flex items-center gap-2">
+              <span className="font-mono font-semibold text-surface-100">{BACKEND_DEFAULT_MODEL}</span>
+              <Badge variant="info">Groq</Badge>
+            </div>
+            <p className="text-[11px] text-surface-400 mt-1.5">
+              Configured on the backend via <code className="text-surface-200">GROQ_MODEL</code> (defaults to{' '}
+              <code className="text-surface-200">{BACKEND_DEFAULT_MODEL}</code>).
+            </p>
           </div>
         </div>
       </Card>
 
-      <Card>
-        <h3 className="text-sm font-semibold text-surface-200 mb-4">Features</h3>
-        <div className="space-y-4">
-          <label className="flex items-center justify-between cursor-pointer">
-            <div>
-              <span className="text-sm font-medium text-surface-200">Auto-save Workspace</span>
-              <p className="text-xs text-surface-500">Automatically save workspace state on changes</p>
-            </div>
-            <button
-              onClick={() => setAutoSave(!autoSave)}
-              className={`relative w-10 h-5 rounded-full transition-colors ${autoSave ? 'bg-accent-500' : 'bg-surface-700'}`}
+      <Card className="space-y-3">
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-surface-300">
+          Appearance
+        </h2>
+        <div className="flex items-center justify-between gap-4">
+          <div>
+            <div className="text-xs font-medium text-surface-100">Console Theme</div>
+            <p className="text-[11px] text-surface-400 mt-0.5">
+              Dark-first verification console is the default; switch to light if needed.
+            </p>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <Button
+              variant={isDark ? 'primary' : 'secondary'}
+              size="xs"
+              onClick={() => saveSettings({ dark_theme: true, theme_explicit: true })}
             >
-              <span className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white transition-transform ${autoSave ? 'translate-x-5' : ''}`} />
-            </button>
-          </label>
-
-          <label className="flex items-center justify-between cursor-pointer">
-            <div>
-              <span className="text-sm font-medium text-surface-200">Crash Analysis</span>
-              <p className="text-xs text-surface-500">Enable automatic crash log analysis</p>
-            </div>
-            <button
-              onClick={() => setCrashAnalysis(!crashAnalysis)}
-              className={`relative w-10 h-5 rounded-full transition-colors ${crashAnalysis ? 'bg-accent-500' : 'bg-surface-700'}`}
+              Dark
+            </Button>
+            <Button
+              variant={!isDark ? 'primary' : 'secondary'}
+              size="xs"
+              onClick={() => saveSettings({ dark_theme: false, theme_explicit: true })}
             >
-              <span className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white transition-transform ${crashAnalysis ? 'translate-x-5' : ''}`} />
-            </button>
-          </label>
-
-          <label className="flex items-center justify-between cursor-pointer">
-            <div>
-              <span className="text-sm font-medium text-surface-200">Dark Theme</span>
-              <p className="text-xs text-surface-500">Use dark theme across the application</p>
-            </div>
-            <button
-              onClick={() => setDarkTheme(!darkTheme)}
-              className={`relative w-10 h-5 rounded-full transition-colors ${darkTheme ? 'bg-accent-500' : 'bg-surface-700'}`}
-            >
-              <span className={`absolute top-0.5 left-0.5 w-4 h-4 rounded-full bg-white transition-transform ${darkTheme ? 'translate-x-5' : ''}`} />
-            </button>
-          </label>
+              Light
+            </Button>
+          </div>
         </div>
       </Card>
 
-      <Card>
-        <h3 className="text-sm font-semibold text-surface-200 mb-4">Report Preferences</h3>
-        <div>
-          <label className="block text-xs font-medium text-surface-400 mb-1.5">Report Format</label>
-          <select value={reportFormat} onChange={e => setReportFormat(e.target.value)}
-            className="w-full max-w-xs bg-surface-900 border border-surface-700 rounded-lg px-3 py-2 text-sm text-surface-200 focus:outline-none focus:border-accent-500/50"
-          >
-            <option value="detailed">Detailed</option>
-            <option value="summary">Summary</option>
-            <option value="minimal">Minimal</option>
-          </select>
+      <Card className="space-y-2.5">
+        <h2 className="text-xs font-semibold uppercase tracking-wider text-surface-300">
+          Execution Boundaries
+        </h2>
+        <div className="text-xs text-surface-400 space-y-1">
+          <p>
+            • Only checked-in trusted fixtures (<code className="text-surface-200">calculator</code>,{' '}
+            <code className="text-surface-200">string_utils</code>) can execute via{' '}
+            <code className="text-surface-200">POST /verification/runs</code>.
+          </p>
+          <p>
+            • Uploaded repositories are read-only static inventory (<code className="text-surface-200">GET /verification/inventory</code>) until sandboxed execution is enabled.
+          </p>
         </div>
       </Card>
-
-      <div className="flex items-center gap-3 pt-2">
-        <Button variant="primary" onClick={handleSave}>
-          {saved ? 'Saved!' : 'Save Settings'}
-        </Button>
-        {saved && <span className="text-xs text-accent-400">Preferences saved to local storage</span>}
-      </div>
     </div>
   )
 }

@@ -1,39 +1,119 @@
 @import "tailwindcss";
 
 @theme {
+  --font-sans: 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  /* Green accent = pass / primary console identity */
   --color-accent-50: #f0fdf4;
   --color-accent-100: #dcfce7;
   --color-accent-200: #bbf7d0;
   --color-accent-300: #86efac;
-  --color-accent-400: #22c55e;
-  --color-accent-500: #16a34a;
-  --color-accent-600: #15803d;
-  --color-accent-700: #166534;
-  --color-accent-800: #14532d;
-  --color-accent-900: #0f3d1a;
-  --color-surface-50: #212529;
-  --color-surface-100: #343a40;
-  --color-surface-200: #495057;
-  --color-surface-300: #6c757d;
-  --color-surface-400: #69737d;
-  --color-surface-500: #5e6973;
-  --color-surface-600: #55616b;
-  --color-surface-700: #dee2e6;
-  --color-surface-800: #e9ecef;
-  --color-surface-900: #f8f9fa;
-  --color-surface-950: #ffffff;
+  --color-accent-400: #4ade80;
+  --color-accent-500: #22c55e;
+  --color-accent-600: #16a34a;
+  --color-accent-700: #15803d;
+  --color-accent-800: #166534;
+  --color-accent-900: #14532d;
+
+  /* Dark-first surface scale (50 = brightest text, 950 = deepest canvas) */
+  --color-surface-50: #f8fafc;
+  --color-surface-100: #eef2f6;
+  --color-surface-200: #d5dde5;
+  --color-surface-300: #b0bac5;
+  --color-surface-400: #8894a2;
+  --color-surface-500: #667382;
+  --color-surface-600: #364150;
+  --color-surface-700: #242c37;
+  --color-surface-800: #171d25;
+  --color-surface-900: #10151b;
+  --color-surface-950: #090c10;
 }
 
+:root {
+  color-scheme: dark;
+  --badge-default-bg: #171d25;
+  --badge-default-fg: #d5dde5;
+  --badge-default-border: #364150;
+
+  --badge-success-bg: rgba(22, 163, 74, 0.22);
+  --badge-success-fg: #86efac;
+  --badge-success-border: rgba(34, 197, 94, 0.55);
+
+  --badge-danger-bg: rgba(220, 38, 38, 0.22);
+  --badge-danger-fg: #fca5a5;
+  --badge-danger-border: rgba(239, 68, 68, 0.55);
+
+  --badge-warning-bg: rgba(217, 119, 6, 0.22);
+  --badge-warning-fg: #fcd34d;
+  --badge-warning-border: rgba(245, 158, 11, 0.55);
+
+  --badge-info-bg: rgba(2, 132, 199, 0.22);
+  --badge-info-fg: #7dd3fc;
+  --badge-info-border: rgba(56, 189, 248, 0.55);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --color-surface-50: #020617;
+  --color-surface-100: #0f172a;
+  --color-surface-200: #1e293b;
+  --color-surface-300: #334155;
+  --color-surface-400: #475569;
+  --color-surface-500: #64748b;
+  --color-surface-600: #cbd5e1;
+  --color-surface-700: #e2e8f0;
+  --color-surface-800: #f1f5f9;
+  --color-surface-900: #ffffff;
+  --color-surface-950: #f8fafc;
+
+  --badge-default-bg: #f1f5f9;
+  --badge-default-fg: #1e293b;
+  --badge-default-border: #cbd5e1;
+
+  --badge-success-bg: #dcfce7;
+  --badge-success-fg: #166534;
+  --badge-success-border: #86efac;
+
+  --badge-danger-bg: #fee2e2;
+  --badge-danger-fg: #991b1b;
+  --badge-danger-border: #fca5a5;
+
+  --badge-warning-bg: #fef3c7;
+  --badge-warning-fg: #92400e;
+  --badge-warning-border: #fcd34d;
+
+  --badge-info-bg: #e0f2fe;
+  --badge-info-fg: #075985;
+  --badge-info-border: #7dd3fc;
+}
+
+html,
 body {
   margin: 0;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--color-surface-950);
+  color: var(--color-surface-200);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.45;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
 
+code,
+pre,
+.font-mono {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
 * {
   scrollbar-width: thin;
-  scrollbar-color: #ced4da transparent;
+  scrollbar-color: var(--color-surface-700) transparent;
 }
 
 .monaco-editor .margin {

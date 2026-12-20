@@ -2,7 +2,8 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { WorkspaceProvider } from './context/WorkspaceContext'
 import { AppLayout } from './components/layout/AppLayout'
 import Dashboard from './pages/Dashboard'
-import Workspace from './pages/Workspace'
+import Run from './pages/Run'
+import Inventory from './pages/Inventory'
 import Projects from './pages/Projects'
 import ProjectDetail from './pages/ProjectDetail'
 import Reports from './pages/Reports'
@@ -17,7 +18,9 @@ export default function App() {
         <AppLayout>
           <Routes>
             <Route index element={<Dashboard />} />
-            <Route path="workspace" element={<Workspace />} />
+            <Route path="run" element={<Run />} />
+            <Route path="workspace" element={<Run />} />
+            <Route path="inventory" element={<Inventory />} />
             <Route path="projects" element={<Projects />} />
             <Route path="projects/:name" element={<ProjectDetail />} />
             <Route path="reports" element={<Reports />} />

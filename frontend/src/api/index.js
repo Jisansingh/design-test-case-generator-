@@ -193,4 +193,62 @@ export async function generateRepositoryReport(id, selectedFiles, executionResul
   return data
 }
 
+// Phase B Verification API (/verification/*)
+
+export async function getVerificationFixtures() {
+  const { data } = await api.get('/verification/fixtures')
+  return data
+}
+
+export async function getVerificationInventory({ fixture = null, repositoryId = null } = {}) {
+  const params = {}
+  if (fixture) params.fixture = fixture
+  else if (repositoryId) params.repository_id = repositoryId
+  const { data } = await api.get('/verification/inventory', { params })
+  return data
+}
+
+export async function startVerificationRun({
+  fixture,
+  functionName,
+  coverage = true,
+  sanitizers = true,
+  staticAnalysis = true,
+}) {
+  const { data } = await api.post('/verification/runs', {
+    fixture,
+    function: functionName,
+    coverage,
+    sanitizers,
+    static: staticAnalysis,
+  })
+  return data
+}
+
+export async function listVerificationRuns(limit = 20) {
+  const { data } = await api.get('/verification/runs', { params: { limit } })
+  return data
+}
+
+export async function getVerificationRun(jobId) {
+  const { data } = await api.get(`/verification/runs/${encodeURIComponent(jobId)}`)
+  return data
+}
+
+export async function downloadVerificationReportMarkdown(jobId) {
+  const response = await api.get(
+    `/verification/runs/${encodeURIComponent(jobId)}/report/markdown`,
+    { responseType: 'blob' }
+  )
+  return response.data
+}
+
+export async function downloadVerificationReportJson(jobId) {
+  const response = await api.get(
+    `/verification/runs/${encodeURIComponent(jobId)}/report`,
+    { responseType: 'blob' }
+  )
+  return response.data
+}
+
 export default api
