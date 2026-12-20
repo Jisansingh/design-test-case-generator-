@@ -1,5 +1,7 @@
 import json
 from unittest.mock import patch, MagicMock
+import pytest
+from fastapi import HTTPException
 from fastapi.testclient import TestClient
 from app.main import app
 
@@ -308,3 +310,69 @@ def test_all_supported_languages_listed():
     from app.llm_service import SUPPORTED_LANGUAGES
     expected = {"c", "cpp", "python", "java", "javascript", "react"}
     assert SUPPORTED_LANGUAGES == expected
+
+
+def test_upload_repository_oversized_file_returns_413(monkeypatch):
+    import app.main as main
+
+    monkeypatch.setattr(main, "MAX_UPLOAD_SIZE", 16)
+    response = client.post(
+        "/upload-repository",
+        files={"file": ("big.zip", b"x" * 64, "application/zip")},
+    )
+    assert response.status_code == 413
+    assert "File too large" in response.json()["detail"]
+
+
+def test_upload_repository_non_zip_filename_returns_400():
+    response = client.post(
+        "/upload-repository",
+        files={"file": ("notes.txt", b"hello", "text/plain")},
+    )
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Only ZIP files are accepted"
+
+
+class _CountingUploadStream:
+    def __init__(self, total_bytes):
+        self.remaining = total_bytes
+        self.served = 0
+        self.read_sizes = []
+        self.eof_reached = False
+
+    def read(self, size=-1):
+        self.read_sizes.append(size)
+        if self.remaining == 0:
+            self.eof_reached = True
+            return b""
+        if size is None or size < 0:
+            size = self.remaining
+        take = min(size, self.remaining)
+        self.remaining -= take
+        self.served += take
+        return b"x" * take
+
+
+class _FakeUpload:
+    def __init__(self, filename, stream):
+        self.filename = filename
+        self.file = stream
+
+
+def test_upload_repository_streams_bounded_chunks_and_aborts_413(monkeypatch):
+    import app.main as main
+
+    monkeypatch.setattr(main, "MAX_UPLOAD_SIZE", 4)
+    stream = _CountingUploadStream(total_bytes=3 * 1024 * 1024 + 10)
+    fake_upload = _FakeUpload("big.zip", stream)
+
+    with pytest.raises(HTTPException) as exc_info:
+        main.upload_repository(fake_upload)
+
+    assert exc_info.value.status_code == 413
+    assert "File too large" in exc_info.value.detail
+    assert stream.read_sizes == [1024 * 1024]
+    assert stream.served == 1024 * 1024
+    assert stream.served <= 4 + 1024 * 1024
+    assert stream.remaining > 0
+    assert stream.eof_reached is False

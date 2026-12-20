@@ -1,8 +1,10 @@
 from pathlib import Path
 from unittest.mock import patch
 
+import pytest
+
 from app.schemas_verification import GeneratedTest, TestSuite as VerificationTestSuite
-from app.verification.coverage import measure_coverage
+from app.verification.coverage import measure_coverage, _parse_gcov_report
 
 FIXTURE = Path(__file__).resolve().parents[1] / "benchmarks/fixtures/calculator"
 SOURCE = FIXTURE / "calculator.cpp"
@@ -50,3 +52,52 @@ def test_rejects_target_outside_trusted_fixtures():
     report = measure_coverage(_suite(), [SOURCE], [FIXTURE], "calculator.h", Path(__file__).resolve())
     assert report.status == "error"
     assert report.line_coverage_pct is None
+
+
+def test_parse_gcov_counts_style_branches(tmp_path):
+    report = tmp_path / "calculator.cpp.gcov"
+    report.write_text(
+        "        -:    1:#include <x>\n"
+        "        1:    2:int add(int a, int b) {\n"
+        "        1:    3:    if (a > b)\n"
+        "branch  0 taken 1\n"
+        "branch  1 taken 0\n"
+        "branch  2 never executed\n"
+        "call    0 returned 100%\n"
+        "        1:    4:        return a;\n"
+        "        1:    5:    return b;\n",
+        encoding="utf-8",
+    )
+    line_pct, branch_pct, uncovered = _parse_gcov_report(report)
+    assert line_pct == 100.0
+    assert uncovered == []
+    assert branch_pct is not None
+    assert branch_pct == pytest.approx(100 / 3)
+
+
+def test_parse_gcov_all_branches_uncovered_is_real_zero(tmp_path):
+    report = tmp_path / "calculator.cpp.gcov"
+    report.write_text(
+        "        1:    1:int add(int a, int b) {\n"
+        "        1:    2:    if (a > b)\n"
+        "branch  0 taken 0\n"
+        "branch  1 taken 0%\n"
+        "branch  2 never executed\n"
+        "        1:    3:        return a;\n",
+        encoding="utf-8",
+    )
+    _, branch_pct, _ = _parse_gcov_report(report)
+    assert branch_pct is not None
+    assert branch_pct == 0.0
+
+
+def test_parse_gcov_without_branch_lines_reports_none(tmp_path):
+    report = tmp_path / "calculator.cpp.gcov"
+    report.write_text(
+        "        1:    1:int add(int a, int b) {\n"
+        "        1:    2:    return a + b;\n"
+        "        1:    3:}\n",
+        encoding="utf-8",
+    )
+    _, branch_pct, _ = _parse_gcov_report(report)
+    assert branch_pct is None

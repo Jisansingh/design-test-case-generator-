@@ -1,10 +1,22 @@
 import json
+import logging
 import os
+import subprocess
 import tempfile
 from unittest.mock import patch, MagicMock
+import pytest
 from fastapi.testclient import TestClient
 from app.main import app
-from app.crash_service import write_source_file, compile_program, simulate_crash, analyze_user_code, _parse_structured_backtrace
+from app.crash_service import (
+    write_source_file,
+    compile_program,
+    simulate_crash,
+    analyze_user_code,
+    _parse_structured_backtrace,
+    _run_compiler,
+    extract_backtrace,
+    compile_and_run_program,
+)
 
 client = TestClient(app)
 
@@ -407,3 +419,40 @@ def test_rule_based_unknown_crash_line_returns_none():
     from app.crash_ai_service import _classify_crash
     result = _classify_crash(11, "int main() {}", 999)
     assert result is None
+
+
+def test_run_compiler_timeout_raises_runtime_error():
+    with patch(
+        "app.crash_service.subprocess.run",
+        side_effect=subprocess.TimeoutExpired(["g++"], 60),
+    ) as mock_run:
+        with pytest.raises(RuntimeError, match="Compilation timed out after 60 seconds"):
+            _run_compiler(["g++", "-o", "out", "in.cpp"])
+    assert mock_run.call_args.kwargs["timeout"] == 60
+
+
+def test_compile_and_run_program_compile_timeout_returns_failure_dict():
+    with patch(
+        "app.crash_service.subprocess.run",
+        side_effect=subprocess.TimeoutExpired(["g++"], 60),
+    ) as mock_run:
+        result = compile_and_run_program("int main() { return 0; }", "cpp")
+    assert mock_run.call_args.kwargs["timeout"] == 60
+    assert result["success"] is False
+    assert result["output"] == ""
+    assert result["errors"] == "Compilation timed out after 60 seconds"
+    assert result["exit_code"] == -1
+    assert isinstance(result["execution_time"], float)
+    assert result["execution_time"] >= 0.0
+
+
+def test_extract_backtrace_lldb_timeout_returns_empty_list(caplog):
+    with patch(
+        "app.crash_service.subprocess.run",
+        side_effect=subprocess.TimeoutExpired(["lldb"], 30),
+    ) as mock_run:
+        with caplog.at_level(logging.WARNING):
+            frames = extract_backtrace("/tmp/nonexistent-binary")
+    assert mock_run.call_args.kwargs["timeout"] == 30
+    assert frames == []
+    assert any("timed out" in record.message for record in caplog.records)

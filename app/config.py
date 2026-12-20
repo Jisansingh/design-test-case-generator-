@@ -17,6 +17,9 @@ SUPPORTED_LANGUAGES = {"c", "cpp", "python", "java", "javascript", "react"}
 CORS_ORIGINS = ["http://localhost:5173", "http://localhost:5175"]
 
 MAX_UPLOAD_SIZE = 100 * 1024 * 1024  # 100 MB
+MAX_EXTRACTED_SIZE = 200 * 1024 * 1024  # 200 MB expanded
+MAX_ZIP_MEMBERS = 5000
+MAX_COMPRESSION_RATIO = 200
 
 REPOSITORY_IGNORE_DIRS: set[str] = {
     ".git",

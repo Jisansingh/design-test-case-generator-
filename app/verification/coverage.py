@@ -30,10 +30,10 @@ def _parse_gcov_report(path: Path) -> tuple[float | None, float | None, list[int
                 count = count.strip()
                 executable.append((int(number), count.isdigit() and int(count) > 0))
             continue
-        branch = re.search(r"branch\s+\d+\s+taken\s+(\d+)%", line)
+        branch = re.match(r"\s*branch\s+\d+\s+taken\s+(\d+)%?(?:\s|$)", line)
         if branch:
             branches.append(int(branch.group(1)) > 0)
-        elif re.search(r"branch\s+\d+\s+never executed", line):
+        elif re.match(r"\s*branch\s+\d+\s+never executed\b", line):
             branches.append(False)
     line_pct = 100 * sum(hit for _, hit in executable) / len(executable) if executable else None
     branch_pct = 100 * sum(branches) / len(branches) if branches else None

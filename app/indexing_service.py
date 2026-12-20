@@ -2,12 +2,22 @@ import json
 import subprocess
 
 
+INDEX_TIMEOUT_S = 120
+
+
 def index_repository(repo_path):
-    result = subprocess.run(
-        ["codebase-memory-mcp", "cli", "index_repository", "--repo-path", repo_path],
-        capture_output=True,
-        text=True,
-    )
+    try:
+        result = subprocess.run(
+            ["codebase-memory-mcp", "cli", "index_repository", "--repo-path", repo_path],
+            capture_output=True,
+            text=True,
+            timeout=INDEX_TIMEOUT_S,
+        )
+    except subprocess.TimeoutExpired:
+        return {
+            "success": False,
+            "error": f"Indexing timed out after {INDEX_TIMEOUT_S} seconds",
+        }
 
     if result.returncode != 0:
         last_line = (result.stderr or "").strip().split("\n")[-1]

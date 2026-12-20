@@ -8,6 +8,9 @@ import logging
 
 logger = logging.getLogger("compiler")
 
+COMPILE_TIMEOUT_S = 60
+LLDB_TIMEOUT_S = 30
+
 CRASH_PROGRAM_SOURCE = """
 #include <iostream>
 
@@ -42,7 +45,15 @@ def _run_compiler(command: list) -> subprocess.CompletedProcess:
     logger.info(f"Starting compilation...")
     logger.info(f"Compiler command: {' '.join(command)}")
     start = time.time()
-    result = subprocess.run(command, capture_output=True, text=True)
+    try:
+        result = subprocess.run(
+            command, capture_output=True, text=True, timeout=COMPILE_TIMEOUT_S
+        )
+    except subprocess.TimeoutExpired:
+        logger.error(f"Compilation timed out after {COMPILE_TIMEOUT_S} seconds")
+        raise RuntimeError(
+            f"Compilation timed out after {COMPILE_TIMEOUT_S} seconds"
+        )
     duration = time.time() - start
     if result.returncode != 0:
         logger.error(f"Compilation failed (exit code {result.returncode})")
@@ -63,11 +74,18 @@ def compile_program(source_path: str, output_path: str) -> None:
 
 def extract_backtrace(binary_path: str) -> list:
     cmds = "run\nbt\nquit\n"
-    result = subprocess.run(
-        ["lldb", "-b", "-s", "/dev/stdin", binary_path],
-        input=cmds,
-        capture_output=True, text=True,
-    )
+    try:
+        result = subprocess.run(
+            ["lldb", "-b", "-s", "/dev/stdin", binary_path],
+            input=cmds,
+            capture_output=True, text=True,
+            timeout=LLDB_TIMEOUT_S,
+        )
+    except subprocess.TimeoutExpired:
+        logger.warning(
+            f"LLDB backtrace extraction timed out after {LLDB_TIMEOUT_S}s for {binary_path}"
+        )
+        return []
     output = result.stdout + result.stderr
     frames = _parse_backtrace(output)
     logger.info(f"Extracted {len(frames)} backtrace frames")
@@ -248,10 +266,20 @@ def compile_and_run_program(code: str, language: str) -> dict:
             f.write(code)
 
         start = time.time()
-        compile_result = subprocess.run(
-            [compiler, "-o", binary_path, source_path],
-            capture_output=True, text=True,
-        )
+        try:
+            compile_result = subprocess.run(
+                [compiler, "-o", binary_path, source_path],
+                capture_output=True, text=True,
+                timeout=COMPILE_TIMEOUT_S,
+            )
+        except subprocess.TimeoutExpired:
+            return {
+                "success": False,
+                "output": "",
+                "errors": f"Compilation timed out after {COMPILE_TIMEOUT_S} seconds",
+                "exit_code": -1,
+                "execution_time": time.time() - start,
+            }
         compile_time = time.time() - start
 
         if compile_result.returncode != 0:

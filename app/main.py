@@ -1,3 +1,4 @@
+import io
 import json
 import logging
 import os
@@ -565,14 +566,20 @@ def upload_repository(file: UploadFile = File(...)):
             detail="Only ZIP files are accepted",
         )
 
-    content = file.file.read()
-    file_size = len(content)
-
-    if file_size > MAX_UPLOAD_SIZE:
-        raise HTTPException(
-            status_code=413,
-            detail=f"File too large. Maximum size is {MAX_UPLOAD_SIZE // (1024*1024)} MB",
-        )
+    buffer = io.BytesIO()
+    total = 0
+    while True:
+        chunk = file.file.read(1024 * 1024)
+        if not chunk:
+            break
+        total += len(chunk)
+        if total > MAX_UPLOAD_SIZE:
+            raise HTTPException(
+                status_code=413,
+                detail=f"File too large. Maximum size is {MAX_UPLOAD_SIZE // (1024*1024)} MB",
+            )
+        buffer.write(chunk)
+    content = buffer.getvalue()
 
     try:
         metadata = repository_service.upload_repository(content, file.filename)
