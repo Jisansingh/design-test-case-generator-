@@ -119,11 +119,14 @@ def test_generate_tests_returns_categories(mock_create):
 def test_execute_tests_returns_summary_with_counts(mock_create):
     mock_create.return_value = _mock_groq(MOCK_TEST_RESPONSE)
     response = client.post(
-        "/execute-tests",
+        "/legacy/execute-tests",
         json={"design": "Build a login API with email and password authentication"}
     )
     assert response.status_code == 200
     data = response.json()
+    assert data["simulated"] is True
+    assert data["deprecated"] is True
+    assert response.headers["X-Simulated-Results"] == "true"
     assert "summary" in data
     assert "total" in data["summary"]
     assert "passed" in data["summary"]
@@ -135,13 +138,46 @@ def test_execute_tests_returns_summary_with_counts(mock_create):
 def test_generate_report_contains_report_text(mock_create):
     mock_create.return_value = _mock_groq(MOCK_TEST_RESPONSE)
     response = client.post(
-        "/generate-report",
+        "/legacy/generate-report",
         json={"design": "Build a login API with email and password authentication"}
     )
     assert response.status_code == 200
     data = response.json()
+    assert data["simulated"] is True
+    assert data["deprecated"] is True
+    assert response.headers["X-Simulated-Results"] == "true"
     assert "report" in data
     assert "AI TEST EXECUTION REPORT" in data["report"]
+
+
+@pytest.mark.parametrize("path", [
+    "/execute-tests",
+    "/generate-report",
+    "/download-report",
+    "/repositories/not-a-real-repo/execute-tests",
+    "/repositories/not-a-real-repo/generate-report",
+    "/repositories/not-a-real-repo/download-report?selected_file=src/main.cpp",
+])
+def test_legacy_simulation_routes_are_quarantined(path):
+    if path.startswith("/repositories/") and "download-report" in path:
+        response = client.get(path)
+    else:
+        response = client.post(path)
+    assert response.status_code == 410
+    assert "/verification/runs" in response.json()["detail"]
+
+
+@pytest.mark.parametrize("path", ["/run-program", "/analyze-user-crash"])
+def test_untrusted_user_code_execution_routes_return_403(path):
+    response = client.post(path, json={"code": "int main() { return 0; }", "language": "cpp"})
+    assert response.status_code == 403
+
+
+def test_verification_router_is_mounted_and_lists_trusted_fixtures():
+    response = client.get("/verification/fixtures")
+    assert response.status_code == 200
+    data = response.json()["data"]
+    assert {fixture["name"] for fixture in data} == {"calculator", "string_utils"}
 
 
 @patch("app.llm_service.client.chat.completions.create")

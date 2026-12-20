@@ -263,22 +263,12 @@ def test_analyze_user_code_c_null_deref():
     assert "main" in frame["function"]
 
 
-def test_api_analyze_user_crash_cpp_null_deref():
+def test_api_analyze_user_crash_is_blocked_before_unsandboxed_execution():
     response = client.post(
         "/analyze-user-crash",
         json={"code": CPP_NULL_DEREF, "language": "cpp"},
     )
-    assert response.status_code == 200
-    data = response.json()
-    assert data["crashed"] is True
-    assert data["signal"] == 11
-    assert "backtrace" in data
-    assert len(data["backtrace"]) >= 1
-    frame = data["backtrace"][0]
-    assert frame["frame"] == 0
-    assert "function" in frame
-    assert "file" in frame
-    assert "line" in frame
+    assert response.status_code == 403
 
 
 def test_api_analyze_user_crash_cpp_normal():
@@ -286,12 +276,7 @@ def test_api_analyze_user_crash_cpp_normal():
         "/analyze-user-crash",
         json={"code": CPP_NORMAL, "language": "cpp"},
     )
-    assert response.status_code == 200
-    data = response.json()
-    assert data["crashed"] is False
-    assert data["signal"] is None
-    assert data["exit_code"] == 0
-    assert data["backtrace"] == []
+    assert response.status_code == 403
 
 
 def test_api_analyze_user_crash_invalid_language():
@@ -299,9 +284,7 @@ def test_api_analyze_user_crash_invalid_language():
         "/analyze-user-crash",
         json={"code": "int main() {}", "language": "python"},
     )
-    assert response.status_code == 400
-    data = response.json()
-    assert "detail" in data
+    assert response.status_code == 403
 
 
 def test_parse_structured_backtrace():

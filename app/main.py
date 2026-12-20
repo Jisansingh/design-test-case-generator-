@@ -7,7 +7,7 @@ import tempfile
 import time
 from datetime import datetime
 from pathlib import Path
-from fastapi import BackgroundTasks, FastAPI, HTTPException, UploadFile, File
+from fastapi import FastAPI, HTTPException, Response, UploadFile, File
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 
@@ -31,8 +31,13 @@ from app.schemas import (
 )
 from app import repository_service
 from app.execution_service import execute_test_cases, generate_text_report, generate_combined_repository_report
-from app.crash_service import simulate_crash, analyze_user_code, compile_and_run_program
+from app.crash_service import simulate_crash
 from app.crash_ai_service import analyze_backtrace
+from app.verification import job_store
+from app.verification.routes import (
+    EXECUTION_BOUNDARY_MESSAGE,
+    router as verification_router,
+)
 
 GENERATION_EXTENSIONS = {
     ".c", ".cpp", ".h", ".hpp", ".py", ".java",
@@ -65,6 +70,50 @@ app.add_middleware(
 )
 
 ws = WorkspaceManager()
+
+app.include_router(verification_router)
+app.router.add_event_handler("startup", job_store.recover_interrupted_jobs)
+
+LEGACY_RETIRED_DETAIL = (
+    "Legacy simulated execution was retired. Use /verification/runs for real "
+    "fixture execution. Keyword-simulated results are not real test execution "
+    "and are only available under /legacy/... with an explicit simulated marker."
+)
+LEGACY_DEPRECATION_NOTE = "Keyword-based simulation. Not real test execution."
+_LEGACY_HEADERS = {
+    "X-Simulated-Results": "true",
+    "Deprecation": "true",
+}
+
+
+def _legacy_payload(payload: dict, response: Response) -> dict:
+    """Add explicit simulated/deprecated markers and headers to a legacy JSON response."""
+    response.headers["X-Simulated-Results"] = "true"
+    response.headers["Deprecation"] = "true"
+    return {
+        **payload,
+        "simulated": True,
+        "deprecated": True,
+        "deprecation_note": LEGACY_DEPRECATION_NOTE,
+    }
+
+
+def _legacy_file_response(path: str, filename: str) -> FileResponse:
+    """Serve a legacy simulated download with explicit headers and filename prefix."""
+    return FileResponse(
+        path=path,
+        media_type="text/plain",
+        filename=f"SIMULATED_{filename}",
+        headers=dict(_LEGACY_HEADERS),
+    )
+
+
+def _retire_legacy_endpoint() -> None:
+    raise HTTPException(status_code=410, detail=LEGACY_RETIRED_DETAIL)
+
+
+def _deny_untrusted_execution() -> None:
+    raise HTTPException(status_code=403, detail=EXECUTION_BOUNDARY_MESSAGE)
 
 
 def _ensure_project(request, design: str) -> str:
@@ -195,7 +244,12 @@ def generate_code_endpoint(request: DesignInput):
 
 
 @app.post("/execute-tests")
-def execute_tests(request: DesignInput):
+def execute_tests():
+    _retire_legacy_endpoint()
+
+
+@app.post("/legacy/execute-tests")
+def legacy_execute_tests(request: DesignInput, response: Response):
     project_name = _ensure_project(request, request.design)
     server_log.info("Executing tests for project '%s'", project_name)
 
@@ -231,11 +285,16 @@ def execute_tests(request: DesignInput):
         execution_result["summary"]["failed"],
         duration,
     )
-    return execution_result
+    return _legacy_payload(execution_result, response)
 
 
 @app.post("/generate-report")
-def generate_report(request: DesignInput):
+def generate_report():
+    _retire_legacy_endpoint()
+
+
+@app.post("/legacy/generate-report")
+def legacy_generate_report(request: DesignInput, response: Response):
     project_name = _ensure_project(request, request.design)
     server_log.info("Generating report for project '%s'", project_name)
 
@@ -276,11 +335,16 @@ def generate_report(request: DesignInput):
     })
 
     report_log.info("Generated report for project '%s' in %.2fs", project_name, duration)
-    return {"report": report_text}
+    return _legacy_payload({"report": report_text}, response)
 
 
 @app.post("/download-report")
-def download_report(request: DesignInput):
+def download_report():
+    _retire_legacy_endpoint()
+
+
+@app.post("/legacy/download-report")
+def legacy_download_report(request: DesignInput):
     project_name = _ensure_project(request, request.design)
     server_log.info("Downloading report for project '%s'", project_name)
 
@@ -318,11 +382,7 @@ def download_report(request: DesignInput):
 
     report_path = ws.get_project_dir(project_name) / "report.txt"
     report_log.info("Serving report for project '%s'", project_name)
-    return FileResponse(
-        path=str(report_path),
-        media_type="text/plain",
-        filename="report.txt",
-    )
+    return _legacy_file_response(str(report_path), "report.txt")
 
 
 @app.post("/analyze-crash", response_model=CrashAnalysisOutput)
@@ -384,78 +444,12 @@ def analyze_crash_report(request: CrashReportInput):
 
 @app.post("/analyze-user-crash", response_model=UserCrashAnalysisOutput)
 def analyze_user_crash(request: UserCrashAnalysisInput):
-    project_name = request.project_name
-    if project_name:
-        server_log.info("Analyzing user code for project '%s'", project_name)
-    else:
-        server_log.info("Analyzing user code")
-
-    try:
-        start = time.time()
-        result = analyze_user_code(request.code, request.language)
-        duration = time.time() - start
-
-        if project_name and ws.project_exists(project_name):
-            ws.save_file(project_name, "crash_analysis.json", json.dumps(result, indent=2))
-            ws.update_metadata(project_name, {
-                "status": "crashed" if result["crashed"] else "ok",
-                "compilation_time": f"{duration:.2f} sec",
-            })
-            ws.add_timeline_entry(project_name, {
-                "step": "User Code Crash Analysis",
-                "status": "completed",
-                "duration": f"{duration:.2f} sec",
-            })
-
-        crash_log.info(
-            "User code analysis: crashed=%s, signal=%s, duration=%.2fs",
-            result["crashed"], result["signal"], duration,
-        )
-        return result
-
-    except ValueError as e:
-        raise HTTPException(status_code=400, detail=str(e))
-    except RuntimeError as e:
-        raise HTTPException(status_code=500, detail=str(e))
-    except Exception as e:
-        crash_log.error("User crash analysis failed: %s", e)
-        raise HTTPException(
-            status_code=500,
-            detail="Crash analysis failed. Ensure gcc/g++ and lldb are installed.",
-        )
-
-
-COMPILE_LANGUAGES = {"c", "cpp"}
+    _deny_untrusted_execution()
 
 
 @app.post("/run-program")
 def run_program(request: UserCrashAnalysisInput):
-    server_log.info("Running program for project '%s'", request.project_name or "(no project)")
-
-    if request.language not in COMPILE_LANGUAGES:
-        raise HTTPException(status_code=400, detail=f"Compilation not supported for language: {request.language}")
-
-    start = time.time()
-    result = compile_and_run_program(request.code, request.language)
-    duration = time.time() - start
-
-    project_name = request.project_name
-    if project_name and ws.project_exists(project_name):
-        ws.save_file(project_name, "output.json", json.dumps(result, indent=2))
-        ws.update_metadata(project_name, {
-            "program_output_time": f"{duration:.2f} sec",
-        })
-        ws.add_timeline_entry(project_name, {
-            "step": "Run Program",
-            "status": "completed" if result["success"] else "failed",
-            "duration": f"{duration:.2f} sec",
-        })
-
-    server_log.info(
-        "Program run completed: success=%s, exit_code=%s, time=%.2fs",
-        result["success"], result["exit_code"], duration,
-    )
-    return result
+    _deny_untrusted_execution()
 
 
 @app.get("/projects")
@@ -894,7 +888,14 @@ def generate_repository_tests(repository_id: str, request: GenerateTestsRequest)
 
 
 @app.post("/repositories/{repository_id}/execute-tests")
-def execute_repository_tests(repository_id: str, request: RepositoryExecutionRequest):
+def execute_repository_tests(repository_id: str):
+    _retire_legacy_endpoint()
+
+
+@app.post("/legacy/repositories/{repository_id}/execute-tests")
+def legacy_execute_repository_tests(
+    repository_id: str, request: RepositoryExecutionRequest, response: Response
+):
     metadata = repository_service.get_repository(repository_id)
     if metadata is None:
         return error_response("not_found", f"Repository '{repository_id}' not found")
@@ -952,12 +953,22 @@ def execute_repository_tests(repository_id: str, request: RepositoryExecutionReq
     })
 
     summary = _compute_execution_summary(files)
-    return success_response(data={"files": files, "summary": summary},
-                            message=f"Executed tests for {summary['files_processed']} files")
+    return _legacy_payload(
+        success_response(data={"files": files, "summary": summary},
+                         message=f"Executed tests for {summary['files_processed']} files"),
+        response,
+    )
 
 
 @app.post("/repositories/{repository_id}/generate-report")
-def generate_repository_report(repository_id: str, request: RepositoryReportRequest):
+def generate_repository_report(repository_id: str):
+    _retire_legacy_endpoint()
+
+
+@app.post("/legacy/repositories/{repository_id}/generate-report")
+def legacy_generate_repository_report(
+    repository_id: str, request: RepositoryReportRequest, response: Response
+):
     metadata = repository_service.get_repository(repository_id)
     if metadata is None:
         return error_response("not_found", f"Repository '{repository_id}' not found")
@@ -1021,15 +1032,23 @@ def generate_repository_report(repository_id: str, request: RepositoryReportRequ
     })
 
     server_log.info("Generated report for %d files in %.2fs", len(selected_files), duration)
-    return success_response(data={
-        "files": files,
-        "summary": summary,
-        "report": report_text,
-    }, message="Report generated")
+    return _legacy_payload(
+        success_response(data={
+            "files": files,
+            "summary": summary,
+            "report": report_text,
+        }, message="Report generated"),
+        response,
+    )
 
 
 @app.get("/repositories/{repository_id}/download-report")
-def download_repository_report(repository_id: str, selected_file: str):
+def download_repository_report(repository_id: str):
+    _retire_legacy_endpoint()
+
+
+@app.get("/legacy/repositories/{repository_id}/download-report")
+def legacy_download_repository_report(repository_id: str, selected_file: str):
     metadata = repository_service.get_repository(repository_id)
     if metadata is None:
         return error_response("not_found", f"Repository '{repository_id}' not found")
@@ -1040,8 +1059,6 @@ def download_repository_report(repository_id: str, selected_file: str):
         return error_response("not_found", "No report found. Generate a report first.")
 
     server_log.info("Downloading report for '%s' in repository '%s'", selected_file, repository_id)
-    return FileResponse(
-        path=str(report_path),
-        media_type="text/plain",
-        filename=f"report_{Path(selected_file).name}.txt",
+    return _legacy_file_response(
+        str(report_path), f"report_{Path(selected_file).name}.txt"
     )

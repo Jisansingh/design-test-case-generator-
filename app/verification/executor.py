@@ -107,7 +107,17 @@ def compile_and_run(
             return [TestResult(name=test.name, status="compile_error", message=_tail(compiled.stderr)) for test in suite.tests]
 
         try:
-            runtime_env = os.environ.copy()
+            # Do not inherit the host environment (API keys, tokens, proxy
+            # variables, etc.) into the compiled test process. Only PATH is
+            # passed through; the temp workdir is HOME/TMPDIR, locale is fixed,
+            # and validated options such as ASAN_OPTIONS may be added.
+            runtime_env = {
+                "PATH": os.environ.get("PATH", "/usr/bin:/bin"),
+                "HOME": str(work),
+                "TMPDIR": str(work),
+                "LANG": "C.UTF-8",
+                "LC_ALL": "C.UTF-8",
+            }
             runtime_env.update(_run_env or {})
             process = subprocess.run(
                 [str(binary)], shell=False, timeout=run_timeout_s,

@@ -75,12 +75,14 @@ class TestSummaryConsistency:
             tc = d["data"]["files"][0]["test_cases"]
 
             with patch(PATCH_TARGETS["execute_test_cases"], return_value=MOCK_EXEC):
-                resp = client.post(f"/repositories/{repo_id}/execute-tests", json={
+                resp = client.post(f"/legacy/repositories/{repo_id}/execute-tests", json={
                     "selected_files": ["src/main.py"],
                     "test_cases": tc,
                 })
                 d = resp.json()
                 assert d["success"]
+                assert d["simulated"] is True
+                assert resp.headers["X-Simulated-Results"] == "true"
                 exec_keys = set(d["data"]["summary"].keys())
                 assert exec_keys == self.EXPECTED_EXEC_KEYS, f"Exec keys mismatch: {exec_keys}"
                 assert d["data"]["summary"]["tests_generated"] == 3
@@ -89,11 +91,13 @@ class TestSummaryConsistency:
                 assert d["data"]["summary"]["failed"] == 1
 
                 with patch(PATCH_TARGETS["generate_text_report"], return_value="REPORT"):
-                    resp = client.post(f"/repositories/{repo_id}/generate-report", json={
+                    resp = client.post(f"/legacy/repositories/{repo_id}/generate-report", json={
                         "selected_files": ["src/main.py"],
                     })
                     d = resp.json()
                     assert d["success"]
+                    assert d["simulated"] is True
+                    assert resp.headers["X-Simulated-Results"] == "true"
                     rpt_keys = set(d["data"]["summary"].keys())
                     assert rpt_keys == self.EXPECTED_EXEC_KEYS, f"Report keys mismatch: {rpt_keys}"
                     assert d["data"]["summary"]["tests_generated"] == 3
@@ -124,12 +128,14 @@ class TestSummaryConsistency:
 
             with patch(PATCH_TARGETS["execute_test_cases"]) as me:
                 me.side_effect = [MOCK_EXEC, MOCK_EXEC2]
-                resp = client.post(f"/repositories/{repo_id}/execute-tests", json={
+                resp = client.post(f"/legacy/repositories/{repo_id}/execute-tests", json={
                     "selected_files": ["src/main.py", "src/utils.py"],
                     "test_cases_map": tcm,
                 })
                 d = resp.json()
                 assert d["success"]
+                assert d["simulated"] is True
+                assert resp.headers["X-Simulated-Results"] == "true"
                 exec_keys = set(d["data"]["summary"].keys())
                 assert exec_keys == self.EXPECTED_EXEC_KEYS, f"Multi exec keys mismatch: {exec_keys}"
                 assert d["data"]["summary"]["tests_generated"] == 6
@@ -140,12 +146,14 @@ class TestSummaryConsistency:
                 em = {f["selected_file"]: f["execution_result"] for f in d["data"]["files"] if f["status"] == "success"}
 
                 with patch(PATCH_TARGETS["generate_combined_repository_report"], return_value="COMBINED REPORT"):
-                    resp = client.post(f"/repositories/{repo_id}/generate-report", json={
+                    resp = client.post(f"/legacy/repositories/{repo_id}/generate-report", json={
                         "selected_files": ["src/main.py", "src/utils.py"],
                         "execution_results": em,
                     })
                     d = resp.json()
                     assert d["success"]
+                    assert d["simulated"] is True
+                    assert resp.headers["X-Simulated-Results"] == "true"
                     rpt_keys = set(d["data"]["summary"].keys())
                     assert rpt_keys == self.EXPECTED_EXEC_KEYS, f"Multi report keys mismatch: {rpt_keys}"
                     assert d["data"]["summary"]["tests_generated"] == 6
