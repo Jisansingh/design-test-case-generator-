@@ -24,7 +24,7 @@ from pydantic import ValidationError
 from app.config import get_groq_model
 from app.responses import success_response
 from app.schemas_verification import VerificationRunRequest
-from app.verification import fixtures, job_store, runner
+from app.verification import fixtures, job_store, mutation, runner
 
 router = APIRouter(prefix="/verification", tags=["verification"])
 
@@ -320,4 +320,74 @@ def get_verification_report_markdown(job_id: str):
     }
     return Response(
         content=markdown, media_type="text/markdown", headers=headers
+    )
+
+
+@router.post("/runs/{job_id}/mutations", status_code=202)
+def create_mutation_run(job_id: str):
+    _require_valid_job_id(job_id)
+    vjob = _store_call("get_job", job_id)
+    if vjob is None:
+        raise HTTPException(status_code=404, detail=_UNKNOWN_JOB_DETAIL)
+    if vjob.get("status") != "succeeded" or not isinstance(vjob.get("result"), dict):
+        raise HTTPException(
+            status_code=409,
+            detail="Mutation testing requires a succeeded verification run",
+        )
+    fixture_name = vjob["fixture"]
+    function_name = vjob["function"]
+    try:
+        fixtures.resolve_function(fixture_name, function_name)
+    except (fixtures.FixtureNotFoundError, fixtures.FunctionNotFoundError):
+        raise HTTPException(
+            status_code=403,
+            detail=EXECUTION_BOUNDARY_MESSAGE,
+        ) from None
+
+    try:
+        mutation._extract_runnable_suite(vjob)
+    except ValueError as exc:
+        raise HTTPException(
+            status_code=409,
+            detail=runner.scrub_text(str(exc), limit=300),
+        ) from None
+
+    active = _store_call("count_active_mutation_jobs")
+    if active >= _max_active_jobs():
+        raise HTTPException(status_code=429, detail=_ACTIVE_JOBS_DETAIL)
+
+    mjob = _store_call("create_mutation_job", job_id, fixture_name, function_name)
+    mutation_id = mjob["id"]
+    mutation.submit_mutation_job(mutation_id)
+    data = {
+        "mutation_id": mutation_id,
+        "run_id": job_id,
+        "status": "queued",
+        "poll_url": f"/verification/mutations/{mutation_id}",
+    }
+    return success_response(
+        data=_scrub_value(data), message="Mutation job accepted"
+    )
+
+
+@router.get("/runs/{job_id}/mutations")
+def list_run_mutations(job_id: str):
+    _require_valid_job_id(job_id)
+    vjob = _store_call("get_job", job_id)
+    if vjob is None:
+        raise HTTPException(status_code=404, detail=_UNKNOWN_JOB_DETAIL)
+    jobs = _store_call("list_mutation_jobs_for_run", job_id)
+    return success_response(
+        data=_scrub_value(jobs), message=f"Found {len(jobs)} mutation jobs"
+    )
+
+
+@router.get("/mutations/{mutation_id}")
+def get_mutation_run(mutation_id: str):
+    _require_valid_job_id(mutation_id)
+    mjob = _store_call("get_mutation_job", mutation_id)
+    if mjob is None:
+        raise HTTPException(status_code=404, detail="Mutation job not found")
+    return success_response(
+        data=_scrub_value(mjob), message="Mutation job retrieved"
     )

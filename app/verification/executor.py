@@ -24,12 +24,15 @@ _ALLOWED_EXTRA_CXXFLAGS = {
 }
 
 
-def _trusted_fixture_paths(paths: list[Path]) -> list[Path]:
+def _trusted_fixture_paths(
+    paths: list[Path], *, extra_root: Path | None = None
+) -> list[Path]:
     resolved = []
     root = _FIXTURE_ROOT.resolve()
+    extra = extra_root.resolve() if extra_root is not None else None
     for path in paths:
         item = Path(path).resolve(strict=True)
-        if not item.is_relative_to(root):
+        if not item.is_relative_to(root) and (extra is None or not item.is_relative_to(extra)):
             raise ValueError("Only checked-in benchmark fixture paths are allowed")
         resolved.append(item)
     return resolved
@@ -66,10 +69,11 @@ def compile_and_run(
     extra_cxxflags: list[str] | None = None,
     _run_env: dict[str, str] | None = None,
     _after_run: Callable[[Path, bool, str, str, int | None], None] | None = None,
+    _trusted_temp_root: Path | None = None,
 ) -> list[TestResult]:
     """Run a suite against trusted fixtures only; never use with untrusted repo code."""
-    sources = _trusted_fixture_paths(source_files)
-    includes = _trusted_fixture_paths(include_dirs)
+    sources = _trusted_fixture_paths(source_files, extra_root=_trusted_temp_root)
+    includes = _trusted_fixture_paths(include_dirs, extra_root=_trusted_temp_root)
     flags = extra_cxxflags or []
     if any(flag not in _ALLOWED_EXTRA_CXXFLAGS for flag in flags):
         return [TestResult(name=test.name, status="compile_error", message="unsupported extra compiler flag") for test in suite.tests]

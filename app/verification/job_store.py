@@ -69,6 +69,22 @@ CREATE TABLE IF NOT EXISTS verification_jobs (
 )
 """
 
+_MUTATION_SCHEMA = """
+CREATE TABLE IF NOT EXISTS mutation_jobs (
+    id TEXT PRIMARY KEY,
+    run_id TEXT NOT NULL,
+    fixture TEXT NOT NULL,
+    function TEXT NOT NULL,
+    status TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    updated_at TEXT NOT NULL,
+    started_at TEXT,
+    completed_at TEXT,
+    error TEXT,
+    result TEXT
+)
+"""
+
 _FIELD_COLUMNS = {
     "fixture": "fixture",
     "function": "function",
@@ -224,6 +240,7 @@ class JobStore:
             path.parent.mkdir(parents=True, exist_ok=True)
             with self._connection(write=True) as conn:
                 conn.execute(_SCHEMA)
+                conn.execute(_MUTATION_SCHEMA)
         except OSError:
             raise JobStoreError("Verification job store is unavailable") from None
         except sqlite3.Error:
@@ -506,6 +523,92 @@ class JobStore:
                 self._fail_active_job(_row_to_job(row), INTERRUPTED_MESSAGE)
                 recovered += 1
             return recovered
+
+    @staticmethod
+    def _row_to_mutation_job(row: sqlite3.Row) -> dict:
+        return {
+            "id": row["id"],
+            "run_id": row["run_id"],
+            "fixture": row["fixture"],
+            "function": row["function"],
+            "status": row["status"],
+            "created_at": row["created_at"],
+            "updated_at": row["updated_at"],
+            "started_at": row["started_at"],
+            "completed_at": row["completed_at"],
+            "error": row["error"],
+            "result": json.loads(row["result"]) if row["result"] is not None else None,
+        }
+
+    def create_mutation_job(self, run_id: str, fixture: str, function: str) -> dict:
+        mutation_id = str(uuid.uuid4())
+        now = _utc_now()
+        with self._lock, self._connection(write=True) as conn:
+            conn.execute(
+                "INSERT INTO mutation_jobs "
+                "(id, run_id, fixture, function, status, created_at, updated_at, "
+                "started_at, completed_at, error, result) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (mutation_id, run_id, fixture, function, "queued", now, now, None, None, None, None),
+            )
+        job = self.get_mutation_job(mutation_id)
+        assert job is not None
+        return job
+
+    def get_mutation_job(self, mutation_id: str) -> dict | None:
+        if not is_valid_job_id(mutation_id):
+            return None
+        with self._connection() as conn:
+            row = conn.execute(
+                "SELECT id, run_id, fixture, function, status, created_at, updated_at, "
+                "started_at, completed_at, error, result FROM mutation_jobs WHERE id = ?",
+                (mutation_id,),
+            ).fetchone()
+        return self._row_to_mutation_job(row) if row is not None else None
+
+    def list_mutation_jobs_for_run(self, run_id: str) -> list[dict]:
+        if not is_valid_job_id(run_id):
+            return []
+        with self._connection() as conn:
+            rows = conn.execute(
+                "SELECT id, run_id, fixture, function, status, created_at, updated_at, "
+                "started_at, completed_at, error, result FROM mutation_jobs "
+                "WHERE run_id = ? ORDER BY created_at DESC, rowid DESC",
+                (run_id,),
+            ).fetchall()
+        return [self._row_to_mutation_job(row) for row in rows]
+
+    def update_mutation_job(self, mutation_id: str, **fields) -> dict | None:
+        if not is_valid_job_id(mutation_id):
+            return None
+        allowed = {"status", "updated_at", "started_at", "completed_at", "error", "result"}
+        updates: dict[str, object] = {}
+        for key, value in fields.items():
+            if key not in allowed:
+                raise ValueError(f"Unsupported mutation job field: {key}")
+            if key == "result":
+                value = None if value is None else json.dumps(value)
+            updates[key] = value
+        if not updates:
+            return self.get_mutation_job(mutation_id)
+        updates.setdefault("updated_at", _utc_now())
+        assignments = ", ".join(f"{col} = ?" for col in updates)
+        values = list(updates.values()) + [mutation_id]
+        with self._lock, self._connection(write=True) as conn:
+            cursor = conn.execute(
+                f"UPDATE mutation_jobs SET {assignments} WHERE id = ?", values
+            )
+            if cursor.rowcount == 0:
+                return None
+        return self.get_mutation_job(mutation_id)
+
+    def count_active_mutation_jobs(self) -> int:
+        with self._connection() as conn:
+            row = conn.execute(
+                "SELECT COUNT(*) AS count FROM mutation_jobs "
+                "WHERE status IN ('queued', 'running')"
+            ).fetchone()
+        return int(row["count"]) if row is not None else 0
 
 
 _STORE: JobStore | None = None
