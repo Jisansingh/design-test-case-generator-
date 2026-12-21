@@ -22,8 +22,6 @@ export default function Inventory() {
   const [sourceKey, setSourceKey] = useState('')
   const [inventory, setInventory] = useState([])
   const [truncated, setTruncated] = useState(false)
-  const [latestRunsByTarget, setLatestRunsByTarget] = useState({})
-  const [coverageByRunId, setCoverageByRunId] = useState({})
   const [loading, setLoading] = useState(true)
   const [loadingTable, setLoadingTable] = useState(false)
   const [error, setError] = useState(null)
@@ -57,10 +55,9 @@ export default function Inventory() {
       setLoading(true)
       setError(null)
       try {
-        const [fixRes, repoRes, runsRes] = await Promise.all([
+        const [fixRes, repoRes] = await Promise.all([
           api.getVerificationFixtures(),
           api.getRepositories().catch(() => null),
-          api.listVerificationRuns(50).catch(() => null),
         ])
         if (!active) return
 
@@ -68,32 +65,6 @@ export default function Inventory() {
         const repoList = repoRes?.success ? repoRes.data || [] : []
         setFixtures(fixList)
         setRepos(repoList)
-
-        const runs = runsRes?.success ? runsRes.data || [] : []
-        const runMap = {}
-        for (const r of runs) {
-          const target = `${r.fixture}:${r.function}`
-          if (!runMap[target]) {
-            runMap[target] = r
-          }
-        }
-        setLatestRunsByTarget(runMap)
-
-        const succeededLatest = Object.values(runMap).filter((r) => r.status === 'succeeded')
-        if (succeededLatest.length > 0) {
-          const settled = await Promise.allSettled(
-            succeededLatest.map((r) => api.getVerificationRun(r.id))
-          )
-          if (!active) return
-          const covMap = {}
-          for (const item of settled) {
-            if (item.status === 'fulfilled' && item.value?.success && item.value.data) {
-              const job = item.value.data
-              covMap[job.id] = job.result?.coverage?.line_coverage_pct ?? null
-            }
-          }
-          setCoverageByRunId(covMap)
-        }
 
         const defaultKey = fixList[0]
           ? `fixture:${fixList[0].name}`
@@ -208,8 +179,7 @@ export default function Inventory() {
               </tr>
             ) : (
               inventory.map((fn) => {
-                const run = isFixture ? latestRunsByTarget[`${sourceId}:${fn.name}`] : null
-                const cov = run ? coverageByRunId[run.id] : null
+                const statusValue = fn.verdict || fn.last_run_status
                 return (
                   <tr key={`${fn.file}:${fn.line}:${fn.name}`} className="hover:bg-surface-800/40 align-top">
                     <td className="py-2 px-3 font-mono text-surface-100">
@@ -239,21 +209,21 @@ export default function Inventory() {
                       </div>
                     </td>
                     <td className="py-2 px-3 font-mono text-surface-400 truncate">
-                      {run ? formatDate(run.created_at) : '—'}
+                      {fn.last_run_at ? formatDate(fn.last_run_at) : '—'}
                     </td>
                     <td className="py-2 px-3 font-mono text-surface-300 whitespace-nowrap">
-                      {run && cov != null ? (
+                      {fn.last_run_id && fn.line_coverage_pct != null ? (
                         <button
                           type="button"
-                          onClick={() => navigate(`/run?job=${encodeURIComponent(run.id)}`)}
+                          onClick={() => navigate(`/run?job=${encodeURIComponent(fn.last_run_id)}`)}
                           className="text-accent-400 hover:underline cursor-pointer"
                         >
-                          {Number(cov).toFixed(1)}%
+                          {Number(fn.line_coverage_pct).toFixed(1)}%
                         </button>
-                      ) : run ? (
+                      ) : fn.last_run_id ? (
                         <button
                           type="button"
-                          onClick={() => navigate(`/run?job=${encodeURIComponent(run.id)}`)}
+                          onClick={() => navigate(`/run?job=${encodeURIComponent(fn.last_run_id)}`)}
                           className="text-surface-400 hover:text-surface-200 hover:underline cursor-pointer"
                         >
                           —
@@ -263,17 +233,17 @@ export default function Inventory() {
                       )}
                     </td>
                     <td className="py-2 px-3 whitespace-nowrap">
-                      {run ? (
+                      {statusValue ? (
                         <Badge
                           variant={
-                            run.status === 'succeeded'
+                            statusValue === 'passed' || statusValue === 'succeeded'
                               ? 'success'
-                              : run.status === 'failed'
+                              : statusValue === 'failed'
                               ? 'danger'
                               : 'info'
                           }
                         >
-                          {run.status}
+                          {statusValue}
                         </Badge>
                       ) : (
                         <span className="text-surface-500 font-mono">

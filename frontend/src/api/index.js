@@ -193,7 +193,12 @@ export async function generateRepositoryReport(id, selectedFiles, executionResul
   return data
 }
 
-// Phase B Verification API (/verification/*)
+// Phase B & D Verification API (/verification/*)
+
+export async function getVerificationConfig() {
+  const { data } = await api.get('/verification/config')
+  return data
+}
 
 export async function getVerificationFixtures() {
   const { data } = await api.get('/verification/fixtures')
@@ -232,6 +237,21 @@ export async function listVerificationRuns(limit = 20) {
 
 export async function getVerificationRun(jobId) {
   const { data } = await api.get(`/verification/runs/${encodeURIComponent(jobId)}`)
+  return data
+}
+
+export async function startMutationRun(jobId) {
+  const { data } = await api.post(`/verification/runs/${encodeURIComponent(jobId)}/mutations`)
+  return data
+}
+
+export async function listRunMutations(jobId) {
+  const { data } = await api.get(`/verification/runs/${encodeURIComponent(jobId)}/mutations`)
+  return data
+}
+
+export async function getMutationRun(mutationId) {
+  const { data } = await api.get(`/verification/mutations/${encodeURIComponent(mutationId)}`)
   return data
 }
 

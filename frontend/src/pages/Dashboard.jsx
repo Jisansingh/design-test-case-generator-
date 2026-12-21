@@ -21,7 +21,7 @@ export default function Dashboard() {
   const navigate = useNavigate()
   const [runs, setRuns] = useState([])
   const [fixtures, setFixtures] = useState([])
-  const [detailsById, setDetailsById] = useState({})
+  const [latestJobDetail, setLatestJobDetail] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
@@ -37,21 +37,12 @@ export default function Dashboard() {
       setRuns(list)
       setFixtures(fixRes?.success ? fixRes.data || [] : [])
 
-      const succeeded = list.filter((r) => r.status === 'succeeded').slice(0, 6)
-      if (succeeded.length > 0) {
-        const settled = await Promise.allSettled(
-          succeeded.map((r) => api.getVerificationRun(r.id))
-        )
-        const map = {}
-        for (const item of settled) {
-          if (item.status === 'fulfilled' && item.value?.success && item.value.data) {
-            const job = item.value.data
-            map[job.id] = job
-          }
-        }
-        setDetailsById(map)
+      const latestSucceeded = list.find((r) => r.status === 'succeeded')
+      if (latestSucceeded) {
+        const detailRes = await api.getVerificationRun(latestSucceeded.id).catch(() => null)
+        setLatestJobDetail(detailRes?.success ? detailRes.data : null)
       } else {
-        setDetailsById({})
+        setLatestJobDetail(null)
       }
     } catch (err) {
       setError(formatApiError(err))
@@ -70,8 +61,12 @@ export default function Dashboard() {
 
   if (loading) return <PageSpinner />
 
-  const latestSucceeded = runs.find((r) => r.status === 'succeeded' && detailsById[r.id]?.result)
-  const latestResult = latestSucceeded ? detailsById[latestSucceeded.id].result : null
+  const latestResult = latestJobDetail?.result || null
+  const latestStaticUnavailable = latestResult?.static?.status === 'unavailable'
+  const latestRealFindingsCount = latestResult
+    ? (latestResult.sanitizers?.findings?.length ?? 0) +
+      (latestStaticUnavailable ? 0 : latestResult.static?.findings?.length ?? 0)
+    : 0
 
   return (
     <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
@@ -135,13 +130,14 @@ export default function Dashboard() {
                   ? `${Number(latestResult.coverage.line_coverage_pct).toFixed(1)}%`
                   : latestResult.coverage?.status || 'unavailable'}
               </span>
-              <span>Findings: {latestResult.findings?.length ?? 0}</span>
+              <span>Findings: {latestRealFindingsCount}</span>
+              {latestStaticUnavailable && <span>Static: unavailable</span>}
             </div>
           </div>
           <Button
             variant="secondary"
             size="xs"
-            onClick={() => navigate(`/run?job=${encodeURIComponent(latestSucceeded.id)}`)}
+            onClick={() => navigate(`/run?job=${encodeURIComponent(latestJobDetail.id)}`)}
           >
             Inspect Run
           </Button>
@@ -182,57 +178,53 @@ export default function Dashboard() {
                 </tr>
               </thead>
               <tbody className="divide-y divide-surface-800">
-                {runs.map((r) => {
-                  const detail = detailsById[r.id]?.result
-                  const cov = detail?.coverage?.line_coverage_pct
-                  return (
-                    <tr key={r.id} className="hover:bg-surface-800/40">
-                      <td className="py-2 px-3 font-mono text-surface-300 whitespace-nowrap">
-                        {r.id.slice(0, 8)}
-                      </td>
-                      <td className="py-2 px-3 font-mono text-surface-100 whitespace-nowrap">
-                        {r.fixture}::{r.function}
-                      </td>
-                      <td className="py-2 px-3 whitespace-nowrap">
-                        <Badge
-                          variant={
-                            r.status === 'succeeded'
-                              ? 'success'
-                              : r.status === 'failed'
-                              ? 'danger'
-                              : 'info'
-                          }
-                        >
-                          {r.status}
+                {runs.map((r) => (
+                  <tr key={r.id} className="hover:bg-surface-800/40">
+                    <td className="py-2 px-3 font-mono text-surface-300 whitespace-nowrap">
+                      {r.id.slice(0, 8)}
+                    </td>
+                    <td className="py-2 px-3 font-mono text-surface-100 whitespace-nowrap">
+                      {r.fixture}::{r.function}
+                    </td>
+                    <td className="py-2 px-3 whitespace-nowrap">
+                      <Badge
+                        variant={
+                          r.status === 'succeeded'
+                            ? 'success'
+                            : r.status === 'failed'
+                            ? 'danger'
+                            : 'info'
+                        }
+                      >
+                        {r.status}
+                      </Badge>
+                    </td>
+                    <td className="py-2 px-3 whitespace-nowrap">
+                      {r.verdict ? (
+                        <Badge variant={r.verdict === 'passed' ? 'success' : 'danger'}>
+                          {r.verdict}
                         </Badge>
-                      </td>
-                      <td className="py-2 px-3 whitespace-nowrap">
-                        {detail?.verdict ? (
-                          <Badge variant={detail.verdict === 'passed' ? 'success' : 'danger'}>
-                            {detail.verdict}
-                          </Badge>
-                        ) : (
-                          <span className="font-mono text-surface-500">{r.stage}</span>
-                        )}
-                      </td>
-                      <td className="py-2 px-3 font-mono text-surface-300 whitespace-nowrap">
-                        {cov != null ? `${Number(cov).toFixed(1)}%` : '—'}
-                      </td>
-                      <td className="py-2 px-3 font-mono text-surface-400 whitespace-nowrap">
-                        {formatDate(r.created_at)}
-                      </td>
-                      <td className="py-2 px-3 text-right whitespace-nowrap">
-                        <Button
-                          variant="secondary"
-                          size="xs"
-                          onClick={() => navigate(`/run?job=${encodeURIComponent(r.id)}`)}
-                        >
-                          Open
-                        </Button>
-                      </td>
-                    </tr>
-                  )
-                })}
+                      ) : (
+                        <span className="font-mono text-surface-500">{r.stage}</span>
+                      )}
+                    </td>
+                    <td className="py-2 px-3 font-mono text-surface-300 whitespace-nowrap">
+                      {r.line_coverage_pct != null ? `${Number(r.line_coverage_pct).toFixed(1)}%` : '—'}
+                    </td>
+                    <td className="py-2 px-3 font-mono text-surface-400 whitespace-nowrap">
+                      {formatDate(r.created_at)}
+                    </td>
+                    <td className="py-2 px-3 text-right whitespace-nowrap">
+                      <Button
+                        variant="secondary"
+                        size="xs"
+                        onClick={() => navigate(`/run?job=${encodeURIComponent(r.id)}`)}
+                      >
+                        Open
+                      </Button>
+                    </td>
+                  </tr>
+                ))}
               </tbody>
             </table>
           </div>

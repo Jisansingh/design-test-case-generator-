@@ -72,14 +72,24 @@ export default function Run() {
   const [downloadingJson, setDownloadingJson] = useState(false)
   const [error, setError] = useState(null)
   const [expandedTests, setExpandedTests] = useState({})
+  const [mutationJob, setMutationJob] = useState(null)
+  const [startingMutation, setStartingMutation] = useState(false)
 
   const pollTimerRef = useRef(null)
+  const mutationPollRef = useRef(null)
   const autorunTriggeredRef = useRef(false)
 
   const stopPolling = useCallback(() => {
     if (pollTimerRef.current) {
       clearInterval(pollTimerRef.current)
       pollTimerRef.current = null
+    }
+  }, [])
+
+  const stopMutationPolling = useCallback(() => {
+    if (mutationPollRef.current) {
+      clearInterval(mutationPollRef.current)
+      mutationPollRef.current = null
     }
   }, [])
 
@@ -92,6 +102,56 @@ export default function Run() {
     }
   }, [])
 
+  const loadMutationJob = useCallback(
+    async (mutationId) => {
+      try {
+        const res = await api.getMutationRun(mutationId)
+        if (!res?.success || !res.data) return null
+        setMutationJob(res.data)
+        if (res.data.status !== 'queued' && res.data.status !== 'running') {
+          stopMutationPolling()
+        }
+        return res.data
+      } catch (err) {
+        stopMutationPolling()
+        setError(extractErrorMessage(err))
+        return null
+      }
+    },
+    [stopMutationPolling]
+  )
+
+  const startMutationPolling = useCallback(
+    (mutationId) => {
+      stopMutationPolling()
+      mutationPollRef.current = setInterval(() => {
+        loadMutationJob(mutationId)
+      }, 1000)
+    },
+    [stopMutationPolling, loadMutationJob]
+  )
+
+  const loadRunMutations = useCallback(
+    async (jobId) => {
+      try {
+        const res = await api.listRunMutations(jobId)
+        const list = res?.success ? res.data || [] : []
+        if (list.length > 0) {
+          const latest = list[0]
+          setMutationJob(latest)
+          if (latest.status === 'queued' || latest.status === 'running') {
+            startMutationPolling(latest.id)
+          }
+        } else {
+          setMutationJob(null)
+        }
+      } catch {
+        // Non-fatal if mutation list unavailable
+      }
+    },
+    [startMutationPolling]
+  )
+
   const loadJob = useCallback(
     async (jobId) => {
       try {
@@ -101,6 +161,9 @@ export default function Run() {
         if (res.data.status !== 'queued' && res.data.status !== 'running') {
           stopPolling()
           fetchRecentRuns()
+          if (res.data.status === 'succeeded') {
+            loadRunMutations(res.data.id)
+          }
         }
         return res.data
       } catch (err) {
@@ -109,7 +172,7 @@ export default function Run() {
         return null
       }
     },
-    [stopPolling, fetchRecentRuns]
+    [stopPolling, fetchRecentRuns, loadRunMutations]
   )
 
   const startPolling = useCallback(
@@ -122,7 +185,30 @@ export default function Run() {
     [stopPolling, loadJob]
   )
 
-  useEffect(() => () => stopPolling(), [stopPolling])
+  useEffect(() => () => {
+    stopPolling()
+    stopMutationPolling()
+  }, [stopPolling, stopMutationPolling])
+
+  const handleStartMutation = async () => {
+    if (!job?.id) return
+    setStartingMutation(true)
+    setError(null)
+    stopMutationPolling()
+    try {
+      const res = await api.startMutationRun(job.id)
+      const mutationId = res?.data?.mutation_id
+      if (!mutationId) throw new Error('Mutation API did not return a mutation_id')
+      const initial = await loadMutationJob(mutationId)
+      if (initial && (initial.status === 'queued' || initial.status === 'running')) {
+        startMutationPolling(mutationId)
+      }
+    } catch (err) {
+      setError(extractErrorMessage(err))
+    } finally {
+      setStartingMutation(false)
+    }
+  }
 
   const loadInventoryForFixture = useCallback(async (fixtureName, preferredFunction = null) => {
     if (!fixtureName) return
@@ -153,7 +239,9 @@ export default function Run() {
       setStarting(true)
       setError(null)
       setExpandedTests({})
+      setMutationJob(null)
       stopPolling()
+      stopMutationPolling()
 
       try {
         const res = await api.startVerificationRun({
@@ -212,8 +300,14 @@ export default function Run() {
 
         if (paramJob) {
           const loaded = await loadJob(paramJob)
-          if (loaded && (loaded.status === 'queued' || loaded.status === 'running')) {
-            startPolling(paramJob)
+          if (loaded) {
+            if (loaded.fixture && fixList.some((f) => f.name === loaded.fixture)) {
+              setSelectedFixture(loaded.fixture)
+              await loadInventoryForFixture(loaded.fixture, loaded.function)
+            }
+            if (loaded.status === 'queued' || loaded.status === 'running') {
+              startPolling(paramJob)
+            }
           }
         } else if (autorun && !autorunTriggeredRef.current && initialFixture) {
           autorunTriggeredRef.current = true
@@ -243,9 +337,15 @@ export default function Run() {
     if (!jobId) return
     setError(null)
     setExpandedTests({})
+    setMutationJob(null)
     stopPolling()
+    stopMutationPolling()
     const loaded = await loadJob(jobId)
     if (loaded) {
+      if (loaded.fixture && fixtures.some((f) => f.name === loaded.fixture)) {
+        setSelectedFixture(loaded.fixture)
+        await loadInventoryForFixture(loaded.fixture, loaded.function)
+      }
       setSearchParams({ fixture: loaded.fixture, function: loaded.function, job: loaded.id }, { replace: true })
       if (loaded.status === 'queued' || loaded.status === 'running') {
         startPolling(loaded.id)
@@ -287,6 +387,14 @@ export default function Run() {
   const result = job?.result || null
   const stagesByName = Object.fromEntries((job?.stages || []).map((s) => [s.name, s]))
   const isJobActive = job && (job.status === 'queued' || job.status === 'running')
+  const hasRunnableTestCode = Boolean(
+    result?.tests?.some(
+      (t) => ['pass', 'fail', 'crash', 'timeout'].includes(t.status) && Boolean(t.code?.trim())
+    )
+  )
+  const staticUnavailable = result?.static?.status === 'unavailable'
+  const realStaticFindings = staticUnavailable ? [] : result?.static?.findings || []
+  const realFindings = [...(result?.sanitizers?.findings || []), ...realStaticFindings]
 
   return (
     <div className="flex-1 overflow-y-auto px-6 py-5 space-y-4">
@@ -563,6 +671,17 @@ export default function Run() {
             </div>
 
             <div className="flex items-center gap-2">
+              <Button
+                variant="primary"
+                size="xs"
+                loading={startingMutation || mutationJob?.status === 'queued' || mutationJob?.status === 'running'}
+                disabled={job?.status !== 'succeeded' || !hasRunnableTestCode}
+                onClick={handleStartMutation}
+              >
+                {mutationJob?.status === 'queued' || mutationJob?.status === 'running'
+                  ? 'Mutating...'
+                  : 'Run Mutation'}
+              </Button>
               <Button variant="secondary" size="xs" loading={downloadingMd} onClick={handleDownloadMarkdown}>
                 Download Markdown
               </Button>
@@ -572,7 +691,13 @@ export default function Run() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-2 border-t border-surface-700/70">
+          {job?.status === 'succeeded' && !hasRunnableTestCode && (
+            <div className="text-[11px] font-mono text-amber-300">
+              This run predates test-code storage; re-run verification to enable mutation.
+            </div>
+          )}
+
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 pt-2 border-t border-surface-700/70">
             <div className="bg-surface-950 border border-surface-700 rounded-sm px-3 py-2">
               <div className="text-[11px] text-surface-400">Executed / Passed</div>
               <div className="text-sm font-mono font-semibold text-surface-100 mt-0.5">
@@ -596,6 +721,29 @@ export default function Run() {
               </div>
             </div>
             <div className="bg-surface-950 border border-surface-700 rounded-sm px-3 py-2">
+              <div className="text-[11px] text-surface-400">Mutation Score</div>
+              <div className="text-sm font-mono font-semibold text-surface-100 mt-0.5">
+                {mutationJob?.status === 'queued' || mutationJob?.status === 'running' ? (
+                  'Running...'
+                ) : mutationJob?.status === 'failed' ? (
+                  'Failed'
+                ) : mutationJob?.status === 'succeeded' && mutationJob.result ? (
+                  mutationJob.result.mutation_score_pct != null ? (
+                    `${Number(mutationJob.result.mutation_score_pct).toFixed(1)}%`
+                  ) : (
+                    'unavailable'
+                  )
+                ) : (
+                  <span className="text-surface-400 font-normal">Not run</span>
+                )}
+              </div>
+              {mutationJob?.status === 'succeeded' && mutationJob.result && (
+                <div className="text-[11px] font-mono text-surface-400 mt-0.5">
+                  {mutationJob.result.killed}/{(mutationJob.result.killed ?? 0) + (mutationJob.result.survived ?? 0)} killed · {mutationJob.result.survived} survived
+                </div>
+              )}
+            </div>
+            <div className="bg-surface-950 border border-surface-700 rounded-sm px-3 py-2">
               <div className="text-[11px] text-surface-400">Sanitizer Findings</div>
               <div className="text-sm font-mono font-semibold text-surface-100 mt-0.5">
                 {result.sanitizers?.findings?.length ?? 0} ({result.sanitizers?.status || 'skipped'})
@@ -604,7 +752,9 @@ export default function Run() {
             <div className="bg-surface-950 border border-surface-700 rounded-sm px-3 py-2">
               <div className="text-[11px] text-surface-400">Static Findings</div>
               <div className="text-sm font-mono font-semibold text-surface-100 mt-0.5">
-                {result.static?.findings?.length ?? 0} ({result.static?.status || 'skipped'})
+                {staticUnavailable
+                  ? '0 (unavailable)'
+                  : `${realStaticFindings.length} (${result.static?.status || 'skipped'})`}
               </div>
             </div>
           </div>
@@ -665,9 +815,16 @@ export default function Run() {
                             </pre>
                           </div>
                         )}
-                        <div className="text-[11px] font-mono text-surface-500">
-                          Generated C++ test source code is not included in the Phase B `/verification/runs/{'{job_id}'}` payload.
-                        </div>
+                        {test.code && (
+                          <div>
+                            <div className="text-[11px] uppercase tracking-wider text-surface-500 mb-1">
+                              Generated Test Code
+                            </div>
+                            <pre className="p-2.5 bg-surface-900 border border-surface-700 rounded-sm font-mono text-[11px] text-surface-200 whitespace-pre-wrap break-words">
+                              {test.code}
+                            </pre>
+                          </div>
+                        )}
                       </div>
                     )}
                   </div>
@@ -684,14 +841,21 @@ export default function Run() {
           <Card padding={false}>
             <div className="px-4 py-2.5 border-b border-surface-700 flex items-center justify-between">
               <h2 className="text-xs font-semibold uppercase tracking-wider text-surface-300">
-                Sanitizer & Static Findings ({result.findings?.length ?? 0})
+                Sanitizer & Static Findings ({realFindings.length})
               </h2>
+              {staticUnavailable && (
+                <Badge variant="warning">static: unavailable</Badge>
+              )}
             </div>
-            {!result.findings || result.findings.length === 0 ? (
-              <div className="p-4 text-xs text-surface-400">No sanitizer or static analysis findings.</div>
+            {realFindings.length === 0 ? (
+              <div className="p-4 text-xs text-surface-400">
+                {staticUnavailable
+                  ? '0 sanitizer findings. Static analysis is unavailable (cppcheck not installed).'
+                  : 'No sanitizer or static analysis findings.'}
+              </div>
             ) : (
               <div className="divide-y divide-surface-800">
-                {result.findings.map((finding, idx) => (
+                {realFindings.map((finding, idx) => (
                   <div key={`${finding.kind}-${idx}`} className="px-4 py-2.5 text-xs space-y-1">
                     <div className="flex items-center gap-2">
                       <Badge variant={finding.severity === 'critical' || finding.severity === 'high' ? 'danger' : 'warning'}>
@@ -741,6 +905,106 @@ export default function Run() {
             </div>
           </Card>
         </div>
+      )}
+
+      {/* Mutation Testing Results & Surviving Mutants (always visible when result exists) */}
+      {result && (
+        <Card padding={false}>
+          <div className="px-4 py-2.5 border-b border-surface-700 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-surface-300">
+                Mutation Testing
+              </h2>
+              <Badge
+                variant={
+                  mutationJob?.status === 'succeeded'
+                    ? 'success'
+                    : mutationJob?.status === 'failed'
+                    ? 'danger'
+                    : mutationJob
+                    ? 'info'
+                    : 'default'
+                }
+              >
+                {mutationJob ? mutationJob.status : 'not run'}
+              </Badge>
+              {mutationJob?.result && (
+                <span className="text-xs font-mono text-surface-200">
+                  Mutation{' '}
+                  {mutationJob.result.mutation_score_pct != null
+                    ? `${Number(mutationJob.result.mutation_score_pct).toFixed(1)}%`
+                    : 'unavailable'}{' '}
+                  · {mutationJob.result.killed}/
+                  {(mutationJob.result.killed ?? 0) + (mutationJob.result.survived ?? 0)} killed ·{' '}
+                  {mutationJob.result.survived} survived
+                </span>
+              )}
+            </div>
+            {mutationJob?.result && (
+              <div className="flex items-center gap-3 text-[11px] font-mono text-surface-400">
+                <span>total: {mutationJob.result.total_mutants}</span>
+                {mutationJob.result.timeout > 0 && <span>timeout: {mutationJob.result.timeout}</span>}
+                {mutationJob.result.compile_error > 0 && (
+                  <span>compile_error: {mutationJob.result.compile_error}</span>
+                )}
+              </div>
+            )}
+          </div>
+
+          {!mutationJob && (
+            <div className="p-4 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <span className="text-surface-400">
+                {hasRunnableTestCode
+                  ? 'No mutation run yet. Run deterministic mutants against this fixed test suite to measure kill rate.'
+                  : 'This run predates test-code storage; re-run verification to enable mutation.'}
+              </span>
+              <Button
+                variant="primary"
+                size="xs"
+                loading={startingMutation}
+                disabled={job?.status !== 'succeeded' || !hasRunnableTestCode}
+                onClick={handleStartMutation}
+              >
+                Run Mutation
+              </Button>
+            </div>
+          )}
+
+          {mutationJob?.status === 'failed' && mutationJob.error && (
+            <div className="p-4 text-xs font-mono text-red-400">{mutationJob.error}</div>
+          )}
+
+          {(mutationJob?.status === 'queued' || mutationJob?.status === 'running') && (
+            <div className="p-4">
+              <InlineSpinner text="Compiling and executing mutants in isolated temp directories..." />
+            </div>
+          )}
+
+          {mutationJob?.status === 'succeeded' && mutationJob.result && (
+            mutationJob.result.survivors?.length === 0 ? (
+              <div className="p-4 text-xs text-surface-300 font-mono">
+                0 surviving mutants — all evaluated mutants were killed.
+              </div>
+            ) : (
+              <div className="divide-y divide-surface-800">
+                {mutationJob.result.survivors.map((s) => (
+                  <div key={s.id} className="px-4 py-2 text-xs flex flex-wrap items-center justify-between gap-3">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Badge variant="warning">{s.operator}</Badge>
+                      <span className="font-mono text-surface-400 shrink-0">
+                        {s.file}:{s.line}
+                      </span>
+                      <code className="font-mono text-[11px] text-surface-100 truncate" title={s.diff}>
+                        {s.diff}
+                      </code>
+                    </div>
+                    <span className="font-mono text-[11px] text-surface-500 shrink-0">#{s.id}</span>
+                  </div>
+                ))}
+              </div>
+            )
+          )}
+        </Card>
       )}
     </div>
   )
