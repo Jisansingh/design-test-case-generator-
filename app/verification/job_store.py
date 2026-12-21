@@ -87,7 +87,7 @@ _FIELD_COLUMNS = {
 _JSON_FIELDS = {"options", "stages", "result"}
 _SUMMARY_COLUMNS = (
     "id, fixture, function, options, status, current_stage, "
-    "created_at, updated_at, completed_at"
+    "created_at, updated_at, completed_at, result"
 )
 _ALL_COLUMNS = (
     "id, fixture, function, options, status, current_stage, stages, "
@@ -175,7 +175,23 @@ def _row_to_job(row: sqlite3.Row) -> dict:
     }
 
 
+def _extract_result_summary(raw_result: str | None) -> tuple[str | None, float | None]:
+    if not raw_result:
+        return None, None
+    try:
+        parsed = json.loads(raw_result)
+    except (TypeError, json.JSONDecodeError):
+        return None, None
+    if not isinstance(parsed, dict):
+        return None, None
+    verdict = parsed.get("verdict")
+    coverage = parsed.get("coverage")
+    line_cov = coverage.get("line_coverage_pct") if isinstance(coverage, dict) else None
+    return verdict if isinstance(verdict, str) else None, line_cov
+
+
 def _row_to_summary(row: sqlite3.Row) -> dict:
+    verdict, line_coverage_pct = _extract_result_summary(row["result"])
     return {
         "id": row["id"],
         "fixture": row["fixture"],
@@ -186,6 +202,8 @@ def _row_to_summary(row: sqlite3.Row) -> dict:
         "created_at": row["created_at"],
         "updated_at": row["updated_at"],
         "completed_at": row["completed_at"],
+        "verdict": verdict,
+        "line_coverage_pct": line_coverage_pct,
     }
 
 
@@ -305,6 +323,29 @@ class JobStore:
                 (limit,),
             ).fetchall()
         return [_row_to_summary(row) for row in rows]
+
+    def latest_jobs_for_fixture(self, fixture: str) -> dict[str, dict]:
+        """Return latest run metadata keyed by function name for one fixture."""
+        with self._connection() as conn:
+            rows = conn.execute(
+                f"SELECT {_SUMMARY_COLUMNS} FROM verification_jobs "
+                "WHERE fixture = ? ORDER BY created_at DESC, rowid DESC",
+                (fixture,),
+            ).fetchall()
+        latest: dict[str, dict] = {}
+        for row in rows:
+            fn_name = row["function"]
+            if fn_name in latest:
+                continue
+            verdict, line_coverage_pct = _extract_result_summary(row["result"])
+            latest[fn_name] = {
+                "last_run_id": row["id"],
+                "last_run_at": row["completed_at"] or row["created_at"],
+                "last_run_status": row["status"],
+                "verdict": verdict,
+                "line_coverage_pct": line_coverage_pct,
+            }
+        return latest
 
     def count_active_jobs(self) -> int:
         with self._connection() as conn:

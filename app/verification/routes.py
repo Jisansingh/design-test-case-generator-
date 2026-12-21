@@ -14,12 +14,14 @@ Execution boundaries are enforced before request validation:
 from __future__ import annotations
 
 import os
+import shutil
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import ValidationError
 
+from app.config import get_groq_model
 from app.responses import success_response
 from app.schemas_verification import VerificationRunRequest
 from app.verification import fixtures, job_store, runner
@@ -124,6 +126,25 @@ def _available_function_names(fixture: str) -> str:
     return ", ".join(entry["name"] for entry in data["functions"])
 
 
+@router.get("/config")
+def verification_config():
+    data = {
+        "model": get_groq_model(),
+        "default_language": "cpp",
+        "supported_languages": ["c", "cpp"],
+        "execution_boundary": "trusted_fixtures_only",
+        "trusted_fixtures": [item["name"] for item in fixtures.list_fixtures()],
+        "static_analysis_available": shutil.which("cppcheck") is not None,
+        "coverage_available": (
+            shutil.which("gcov") is not None or shutil.which("llvm-cov") is not None
+        ),
+        "sanitizers_available": shutil.which("g++") is not None,
+    }
+    return success_response(
+        data=_scrub_value(data), message="Verification config retrieved"
+    )
+
+
 @router.get("/fixtures")
 def list_verification_fixtures():
     data = _scrub_value(fixtures.list_fixtures())
@@ -146,6 +167,21 @@ def verification_inventory(
                 status_code=404,
                 detail=runner.scrub_text(str(exc), limit=200),
             ) from None
+        history = _store_call("latest_jobs_for_fixture", fixture)
+        for entry in data.get("functions", []):
+            fn_hist = history.get(entry.get("name"))
+            if fn_hist:
+                entry.update(fn_hist)
+            else:
+                entry.update(
+                    {
+                        "last_run_id": None,
+                        "last_run_at": None,
+                        "last_run_status": None,
+                        "verdict": None,
+                        "line_coverage_pct": None,
+                    }
+                )
         return success_response(
             data=_scrub_value(data), message="Fixture inventory retrieved"
         )
@@ -156,6 +192,16 @@ def verification_inventory(
             status_code=404,
             detail=runner.scrub_text(str(exc), limit=200),
         ) from None
+    for entry in data.get("functions", []):
+        entry.update(
+            {
+                "last_run_id": None,
+                "last_run_at": None,
+                "last_run_status": None,
+                "verdict": None,
+                "line_coverage_pct": None,
+            }
+        )
     return success_response(
         data=_scrub_value(data), message="Repository inventory retrieved"
     )

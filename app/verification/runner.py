@@ -439,6 +439,8 @@ def execute_job(
                 stage["detail"] = report.detail
 
         completed_at = _utc_now()
+        compiled_by_name = {test.name: test for test in compiled}
+        final_tests = [compiled_by_name.get(test.name, test) for test in candidates]
         report = build_report(
             job_id=job_id,
             fixture=fixture,
@@ -448,7 +450,7 @@ def execute_job(
             created_at=created_at,
             started_at=started_at,
             completed_at=completed_at,
-            tests=list(suite.tests),
+            tests=final_tests,
             rejected=rejected,
             results=results,
             repair_rounds=repair_rounds,
@@ -552,6 +554,7 @@ def build_report(
                 "name": scrub_text(test.name, limit=200),
                 "category": test.category,
                 "intent": scrub_text(test.intent, limit=500),
+                "code": scrub_text(test.code, limit=MAX_FIELD_CHARS),
                 "status": status,
                 "message": message,
                 "repair_rounds": int(repair_rounds.get(test.name, 0)),
