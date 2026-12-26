@@ -157,7 +157,9 @@ source venv/bin/activate
 python -m pytest -q
 ```
 
-The test suite uses mocks/placeholders rather than real Groq calls; local crash tests require `g++` and `lldb`, while verification tests require `g++`/`gcov` for native stages and report unavailable tools honestly when absent.
+The test suite mocks Groq calls and requires no Groq API key; local crash tests require `g++` and `lldb`, while verification tests require `g++`/`gcov` for native stages and report unavailable tools honestly when absent.
+
+GitHub Actions (`.github/workflows/python-app.yml`) runs this offline backend suite (including the native fixture integration tests) and the frontend production build on pushes and pull requests for `main` and `v2-verification`. No live Groq calls or repository secrets are used in CI.
 
 ### Reproduce or extend the benchmark
 
@@ -278,7 +280,7 @@ See [`docs/Architecture.md`](docs/Architecture.md) for the component map, verifi
 - **Real execution scope is narrow:** Real compilation/execution currently targets C++17 trusted fixtures only. C, Python, Java, JavaScript, and React remain generation/inventory-only. Mutation testing uses a small operator set capped at 30 mutants per function.
 - **Benchmark limits:** The recorded live result is `n=1` per function, cost is not measured, static analysis was unavailable, 2 of 5 seeded bugs were missed, FNV-1a tests had weak/wrong expected-hash oracles, and signed-overflow UB appeared on 3 `calculator` rows despite prompt instructions. The 9 rows with `baseline_failure_caveat` have suites failing on the unmodified fixture, so mutation kills there may reflect pre-existing failures rather than mutant detection.
 - **No external code execution via repositories/crash routes:** Repository upload, analysis, indexing, and context retrieval are read-only/inventory operations; `/analyze-user-crash` and `/run-program` are explicitly denied.
-- **No deployment/CI claim:** Docker, deployment, and authentication are not implemented here, and this documentation update does not change CI configuration.
+- **No Docker/deployment/auth:** Docker, deployment, and authentication are not implemented. CI runs offline backend tests and the frontend build only; it does not deploy or call live LLM APIs.
 
 ---
 
