@@ -49,7 +49,28 @@ def test_fake_complete_produces_schema_valid_suites_for_every_allowlisted_functi
         )
 
 
+def test_fixture_inventory_has_22_functions_across_4_fixtures():
+    inventory = {item["name"]: set(item["functions"]) for item in fixtures.list_fixtures()}
+    assert inventory == {
+        "calculator": {"add", "subtract", "multiply", "divide", "factorial", "is_prime", "clamp"},
+        "date_utils": {"is_leap_year", "days_in_month", "is_valid_date", "day_of_year", "weekday"},
+        "encoding_utils": {
+            "caesar_cipher", "run_length_encode", "hex_encode", "fnv1a_hash", "is_valid_parentheses"
+        },
+        "string_utils": {"reverse_string", "count_vowels", "is_palindrome", "trim", "starts_with"},
+    }
+    assert sum(len(functions) for functions in inventory.values()) == 22
+    for fixture_name, functions in inventory.items():
+        for function_name in functions:
+            context = fixtures.resolve_function(fixture_name, function_name)
+            assert context["signature"]
+
+
 def test_seeded_fix_anchors_apply_exactly_once_in_fixture_sources():
+    assert {
+        fixture_name: sum(len(fixes) for fixes in functions.values())
+        for fixture_name, functions in run_benchmark.SEEDED_FIXES.items()
+    } == {"date_utils": 1, "encoding_utils": 1, "string_utils": 3}
     for fixture_name, functions in run_benchmark.SEEDED_FIXES.items():
         for function_name, fixes in functions.items():
             context = fixtures.resolve_function(fixture_name, function_name)

@@ -71,6 +71,30 @@ class SeededFix:
 # tests that pass on a corrected variant from tests that already fail on the
 # buggy fixture. Never pass this data to generation prompts or fixture copies.
 SEEDED_FIXES: dict[str, dict[str, tuple[SeededFix, ...]]] = {
+    "date_utils": {
+        "is_leap_year": (
+            SeededFix(
+                "date_utils::is_leap_year::bug_1",
+                "return year % 4 == 0 && year % 100 != 0;",
+                "return year % 4 == 0 && (year % 100 != 0 || year % 400 == 0);",
+            ),
+        ),
+    },
+    "encoding_utils": {
+        "is_valid_parentheses": (
+            SeededFix(
+                "encoding_utils::is_valid_parentheses::bug_1",
+                "            stack.pop_back();",
+                "            const char opening = stack.back();\n"
+                "            stack.pop_back();\n"
+                "            if ((character == ')' && opening != '(') ||\n"
+                "                (character == ']' && opening != '[') ||\n"
+                "                (character == '}' && opening != '{')) {\n"
+                "                return false;\n"
+                "            }",
+            ),
+        ),
+    },
     "string_utils": {
         "reverse_string": (
             SeededFix(
@@ -200,6 +224,76 @@ _FAKE_SUITES: dict[str, list[dict]] = {
         _test("empty prefix", "edge_case", "Empty prefix always matches", 'EXPECT_TRUE(starts_with("hello", ""));'),
         _test("prefix longer than value", "edge_case", "Long prefix does not match", 'EXPECT_FALSE(starts_with("he", "hello"));'),
         _test("full match", "invalid", "Whole value is a prefix", 'EXPECT_TRUE(starts_with("hello", "hello"));'),
+    ],
+    "is_leap_year": [
+        _test("leap year divisible by four", "functional", "Recognizes 2024 as a leap year", "EXPECT_TRUE(is_leap_year(2024));"),
+        _test("ordinary year", "functional", "Rejects 2023 as a leap year", "EXPECT_FALSE(is_leap_year(2023));"),
+        _test("century year not divisible by 400", "edge_case", "Rejects 1900 as a leap year", "EXPECT_FALSE(is_leap_year(1900));"),
+        _test("century year divisible by 400", "edge_case", "Recognizes 2000 as a leap year", "EXPECT_TRUE(is_leap_year(2000));"),
+        _test("out of range year", "invalid", "Rejects year zero", "EXPECT_THROWS(is_leap_year(0));"),
+    ],
+    "days_in_month": [
+        _test("january length", "functional", "January has 31 days", "EXPECT_EQ(days_in_month(2023, 1), 31);"),
+        _test("april length", "functional", "April has 30 days", "EXPECT_EQ(days_in_month(2023, 4), 30);"),
+        _test("leap february", "edge_case", "Leap year February has 29 days", "EXPECT_EQ(days_in_month(2024, 2), 29);"),
+        _test("common february", "edge_case", "Ordinary February has 28 days", "EXPECT_EQ(days_in_month(2023, 2), 28);"),
+        _test("invalid month", "invalid", "Month 13 is rejected", "EXPECT_THROWS(days_in_month(2023, 13));"),
+    ],
+    "is_valid_date": [
+        _test("valid leap day", "functional", "2024-02-29 is valid", "EXPECT_TRUE(is_valid_date(2024, 2, 29));"),
+        _test("invalid leap day", "functional", "2023-02-29 is invalid", "EXPECT_FALSE(is_valid_date(2023, 2, 29));"),
+        _test("april thirty first", "edge_case", "April 31 is invalid", "EXPECT_FALSE(is_valid_date(2023, 4, 31));"),
+        _test("century leap day", "edge_case", "2000-02-29 is valid", "EXPECT_TRUE(is_valid_date(2000, 2, 29));"),
+        _test("invalid month", "invalid", "Month 13 is invalid", "EXPECT_FALSE(is_valid_date(2023, 13, 1));"),
+    ],
+    "day_of_year": [
+        _test("first day", "functional", "January 1 is day 1", "EXPECT_EQ(day_of_year(2023, 1, 1), 1);"),
+        _test("last common day", "functional", "December 31 2023 is day 365", "EXPECT_EQ(day_of_year(2023, 12, 31), 365);"),
+        _test("leap year march first", "edge_case", "March 1 2024 is day 61", "EXPECT_EQ(day_of_year(2024, 3, 1), 61);"),
+        _test("century leap year march first", "edge_case", "March 1 2000 is day 61", "EXPECT_EQ(day_of_year(2000, 3, 1), 61);"),
+        _test("invalid date", "invalid", "February 29 2023 is rejected", "EXPECT_THROWS(day_of_year(2023, 2, 29));"),
+    ],
+    "weekday": [
+        _test("leap day weekday", "functional", "2024-02-29 is Thursday", 'EXPECT_EQ(weekday(2024, 2, 29), "Thursday");'),
+        _test("new year weekday", "functional", "2023-01-01 is Sunday", 'EXPECT_EQ(weekday(2023, 1, 1), "Sunday");'),
+        _test("century leap day weekday", "edge_case", "2000-02-29 is Tuesday", 'EXPECT_EQ(weekday(2000, 2, 29), "Tuesday");'),
+        _test("first calendar day", "edge_case", "0001-01-01 is Monday", 'EXPECT_EQ(weekday(1, 1, 1), "Monday");'),
+        _test("invalid date", "invalid", "February 29 2023 is rejected", "EXPECT_THROWS(weekday(2023, 2, 29));"),
+    ],
+    "caesar_cipher": [
+        _test("shift mixed text", "functional", "Shifts letters and preserves punctuation", 'EXPECT_EQ(caesar_cipher("Hello, World!", 3), "Khoor, Zruog!");'),
+        _test("wrap lowercase", "functional", "Shifts letters past z", 'EXPECT_EQ(caesar_cipher("xyz", 3), "abc");'),
+        _test("negative shift", "edge_case", "Negative shift wraps backward", 'EXPECT_EQ(caesar_cipher("abc", -3), "xyz");'),
+        _test("full rotation", "edge_case", "Shift by 26 leaves letters unchanged", 'EXPECT_EQ(caesar_cipher("abc", 26), "abc");'),
+        _test("preserves non-letters", "invalid", "Digits and punctuation are unchanged", 'EXPECT_EQ(caesar_cipher("a1-b2!", 1), "b1-c2!");'),
+    ],
+    "run_length_encode": [
+        _test("mixed runs", "functional", "Encodes grouped characters", 'EXPECT_EQ(run_length_encode("aaabbc"), "a3b2c1");'),
+        _test("single runs", "functional", "Encodes ungrouped characters", 'EXPECT_EQ(run_length_encode("abcd"), "a1b1c1d1");'),
+        _test("empty text", "edge_case", "Empty input encodes to empty", 'EXPECT_EQ(run_length_encode(""), "");'),
+        _test("long run", "edge_case", "Encodes a longer run count", 'EXPECT_EQ(run_length_encode("zzzzzzzzzzzz"), "z12");'),
+        _test("single character", "invalid", "One character encodes with count one", 'EXPECT_EQ(run_length_encode("a"), "a1");'),
+    ],
+    "hex_encode": [
+        _test("ascii text", "functional", "Encodes Hi in lowercase hex", 'EXPECT_EQ(hex_encode("Hi"), "4869");'),
+        _test("three letters", "functional", "Encodes abc in lowercase hex", 'EXPECT_EQ(hex_encode("abc"), "616263");'),
+        _test("empty text", "edge_case", "Empty input encodes to empty", 'EXPECT_EQ(hex_encode(""), "");'),
+        _test("newline byte", "edge_case", "Encodes newline as 0a", 'EXPECT_EQ(hex_encode("\\n"), "0a");'),
+        _test("single character", "invalid", "Encodes capital A", 'EXPECT_EQ(hex_encode("A"), "41");'),
+    ],
+    "fnv1a_hash": [
+        _test("empty input", "functional", "Empty string has offset basis hash", 'EXPECT_EQ(fnv1a_hash(""), 2166136261u);'),
+        _test("single character", "functional", "Hashes a", 'EXPECT_EQ(fnv1a_hash("a"), 3826002220u);'),
+        _test("three characters", "edge_case", "Hashes abc", 'EXPECT_EQ(fnv1a_hash("abc"), 440920331u);'),
+        _test("word input", "edge_case", "Hashes hello", 'EXPECT_EQ(fnv1a_hash("hello"), 1335831723u);'),
+        _test("mixed case", "invalid", "Hashes Hello", 'EXPECT_EQ(fnv1a_hash("Hello"), 4116459851u);'),
+    ],
+    "is_valid_parentheses": [
+        _test("all bracket types", "functional", "Accepts adjacent bracket pairs", 'EXPECT_TRUE(is_valid_parentheses("()[]{}"));'),
+        _test("nested brackets", "functional", "Accepts properly nested brackets", 'EXPECT_TRUE(is_valid_parentheses("({[]})"));'),
+        _test("empty text", "edge_case", "Empty input is valid", 'EXPECT_TRUE(is_valid_parentheses(""));'),
+        _test("mismatched nesting", "edge_case", "Rejects crossed bracket types", 'EXPECT_FALSE(is_valid_parentheses("([)]"));'),
+        _test("non-bracket character", "invalid", "Rejects letters", 'EXPECT_FALSE(is_valid_parentheses("a"));'),
     ],
 }
 

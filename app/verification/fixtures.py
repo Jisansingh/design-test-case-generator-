@@ -28,7 +28,12 @@ _REPO_ROOT = Path(__file__).resolve().parents[2]
 # Explicit static allowlist of the checked-in trusted fixtures. Discovery never
 # scans arbitrary directories; every resolved fixture folder must be a direct
 # child of FIXTURE_ROOT and match one of these names.
-ALLOWED_FIXTURES: tuple[str, ...] = ("calculator", "string_utils")
+ALLOWED_FIXTURES: tuple[str, ...] = (
+    "calculator",
+    "date_utils",
+    "encoding_utils",
+    "string_utils",
+)
 
 MAX_INVENTORY_FILES = 200
 MAX_INVENTORY_FUNCTIONS = 500

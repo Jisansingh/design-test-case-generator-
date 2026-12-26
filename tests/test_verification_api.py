@@ -113,6 +113,8 @@ def test_verification_config_returns_truthful_runtime_settings(monkeypatch):
     assert payload["default_language"] == "cpp"
     assert payload["execution_boundary"] == "trusted_fixtures_only"
     assert "calculator" in payload["trusted_fixtures"]
+    assert "date_utils" in payload["trusted_fixtures"]
+    assert "encoding_utils" in payload["trusted_fixtures"]
     assert "string_utils" in payload["trusted_fixtures"]
     assert isinstance(payload["static_analysis_available"], bool)
     assert isinstance(payload["coverage_available"], bool)

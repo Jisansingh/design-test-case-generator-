@@ -142,10 +142,15 @@ def test_generation_prompt_requires_assertions_adversarial_inputs_and_defined_be
         return json.dumps(valid_payload())
 
     generate(complete)
-    prompt = captured["system"].lower()
+    prompt = " ".join(captured["system"].lower().split())
     assert "assertion per test" in prompt
     assert "adversarial inputs" in prompt
+    assert "in-range large values" in prompt
+    assert "defined input" in prompt
+    assert "never expect or test undefined behavior" in prompt
+    assert "mathematically defined in c++17" in prompt
     assert "undefined behavior" in prompt
+    assert "singleton, and large values" not in prompt
     assert "seeded_bugs" not in prompt
 
 

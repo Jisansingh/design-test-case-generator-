@@ -13,3 +13,10 @@ benchmark table must be re-derivable from a file in this directory.
   tooling proof only and are excluded from headline benchmark numbers.
 - **Cost:** not measured. The production completion wrapper does not expose API
   usage/cost data, so reports say `not measured` rather than estimating.
+- **Mutation baseline caveat:** when a generated test suite already fails on the
+  unmodified fixture (for example because it detects a seeded fault), mutation
+  runs can count those pre-existing test failures as mutant kills rather than
+  genuine mutant-specific detection. The runner records
+  `baseline_failure_caveat` on affected rows and marks the per-function notes;
+  readers must not treat mutation scores from failing baselines as independent
+  mutation-detection rates.

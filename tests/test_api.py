@@ -177,7 +177,12 @@ def test_verification_router_is_mounted_and_lists_trusted_fixtures():
     response = client.get("/verification/fixtures")
     assert response.status_code == 200
     data = response.json()["data"]
-    assert {fixture["name"] for fixture in data} == {"calculator", "string_utils"}
+    assert {fixture["name"] for fixture in data} == {
+        "calculator",
+        "date_utils",
+        "encoding_utils",
+        "string_utils",
+    }
 
 
 @patch("app.llm_service.client.chat.completions.create")

@@ -81,10 +81,12 @@ Each code value is a function body only: statements that call the target functio
 Use only EXPECT_TRUE(cond), EXPECT_FALSE(cond), EXPECT_EQ(a, b),
 EXPECT_NEAR(a, b, eps), and EXPECT_THROWS(expr). Include at least one EXPECT_*
 assertion per test. Cover ordinary behavior and adversarial inputs: boundary values,
-empty, singleton, and large values; for strings vary case, whitespace, and
-punctuation where relevant. Never expect undefined behavior (including signed
-integer overflow wraparound). Do not include headers, a main function,
-declarations of test functions, markdown, or prose. Return valid strict JSON only."""
+empty, singleton, and in-range large values within the function's defined input
+domain; for strings vary case, whitespace, and punctuation where relevant. Never
+expect or test undefined behavior (including signed integer overflow/wraparound);
+choose inputs whose expected results are mathematically defined in C++17. Do not
+include headers, a main function, declarations of test functions, markdown, or
+prose. Return valid strict JSON only."""
 
 
 def _json_object(raw: str) -> dict:
