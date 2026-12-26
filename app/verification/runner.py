@@ -41,6 +41,11 @@ CompleteFn = Callable[[str, str], str]
 
 MAX_ERROR_CHARS = 400
 MAX_FIELD_CHARS = 1500
+# Single source of truth for the production verification completion call
+# (also read by scripts/run_benchmark.py so report metadata cannot drift).
+COMPLETION_TEMPERATURE = 0.2
+COMPLETION_REASONING_EFFORT = "low"
+COMPLETION_MAX_TOKENS = 2048
 _FIXTURE_ROOT_TEXT = str(FIXTURE_ROOT).replace("\\", "/").rstrip("/")
 
 _ABSOLUTE_PATH_PATTERN = re.compile(
@@ -130,9 +135,9 @@ def get_complete_fn() -> CompleteFn:
                 {"role": "system", "content": system},
                 {"role": "user", "content": user},
             ],
-            temperature=0.2,
-            reasoning_effort="low",
-            max_completion_tokens=2048,
+            temperature=COMPLETION_TEMPERATURE,
+            reasoning_effort=COMPLETION_REASONING_EFFORT,
+            max_completion_tokens=COMPLETION_MAX_TOKENS,
         )
         return response.choices[0].message.content or ""
 

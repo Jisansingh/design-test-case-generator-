@@ -1,0 +1,3353 @@
+{
+  "schema_version": 1,
+  "mode": "dry-run",
+  "dry_run": true,
+  "generated_at": "2026-12-26T17:30:01.879Z",
+  "date": "2026-12-26",
+  "samples_per_function": 1,
+  "failed_runs_included": true,
+  "cherry_picked": false,
+  "cost": "not measured",
+  "llm": {
+    "called": false,
+    "provider": "none (deterministic fake completion)",
+    "model": "fake-deterministic (no LLM; dry-run only)",
+    "temperature": null,
+    "reasoning_effort": null,
+    "max_completion_tokens": null
+  },
+  "git": {
+    "branch": "v2-verification",
+    "head": "fced85a"
+  },
+  "tools": {
+    "g++": true,
+    "gcov": true,
+    "llvm-cov": false,
+    "cppcheck": false,
+    "lldb": true
+  },
+  "targets": [
+    {
+      "fixture": "calculator",
+      "function": "add"
+    },
+    {
+      "fixture": "calculator",
+      "function": "subtract"
+    },
+    {
+      "fixture": "calculator",
+      "function": "multiply"
+    },
+    {
+      "fixture": "calculator",
+      "function": "divide"
+    },
+    {
+      "fixture": "calculator",
+      "function": "factorial"
+    },
+    {
+      "fixture": "calculator",
+      "function": "is_prime"
+    },
+    {
+      "fixture": "calculator",
+      "function": "clamp"
+    },
+    {
+      "fixture": "string_utils",
+      "function": "reverse_string"
+    },
+    {
+      "fixture": "string_utils",
+      "function": "count_vowels"
+    },
+    {
+      "fixture": "string_utils",
+      "function": "is_palindrome"
+    },
+    {
+      "fixture": "string_utils",
+      "function": "trim"
+    },
+    {
+      "fixture": "string_utils",
+      "function": "starts_with"
+    }
+  ],
+  "results": [
+    {
+      "fixture": "calculator",
+      "function": "add",
+      "status": "succeeded",
+      "error": null,
+      "model": "fake-deterministic (no LLM; dry-run only)",
+      "temperature": null,
+      "date": "2026-12-26",
+      "api_cost": "not measured",
+      "generated_tests": 5,
+      "rejected_tests": 0,
+      "compile": {
+        "denominator": 5,
+        "first_try_success": 4,
+        "after_repair_success": 5,
+        "first_try_rate_pct": 80.0,
+        "after_repair_rate_pct": 100.0,
+        "repair_rounds_total": 1,
+        "repair_rounds_by_test": {
+          "compile error probe": 1
+        }
+      },
+      "pass_fail": {
+        "passed": 5,
+        "failed": 0,
+        "executed": 5,
+        "status_counts": {
+          "pass": 5
+        }
+      },
+      "verdict": "passed",
+      "verdict_summary": "PASSED: 5/5 executed tests passed; 0 sanitizer findings.",
+      "coverage": {
+        "status": "ok",
+        "line_coverage_pct": 5.2631578947368425,
+        "branch_coverage_pct": 0.0,
+        "uncovered_lines": [
+          9,
+          10,
+          13,
+          14,
+          17,
+          18,
+          19,
+          21,
+          22,
+          24,
+          25,
+          26,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          35,
+          36,
+          37,
+          39,
+          40,
+          41,
+          43,
+          44,
+          45,
+          47,
+          48,
+          49,
+          51,
+          52,
+          54,
+          55,
+          57,
+          58
+        ],
+        "detail": "Apple LLVM version 17.0.0; via gcov; target source only"
+      },
+      "sanitizers": {
+        "status": "ok",
+        "finding_count": 0,
+        "detail": "ASan/UBSan clean; ASAN_OPTIONS=detect_leaks=1; leak detection unsupported on this platform"
+      },
+      "static": {
+        "status": "unavailable",
+        "finding_count": 1,
+        "detail": "cppcheck not installed"
+      },
+      "runtime_s": {
+        "total": 10.507,
+        "verification": 9.534,
+        "mutation": 0.971,
+        "seeded_scoring": 0.0
+      },
+      "mutation": {
+        "status": "ok",
+        "detail": null,
+        "total_mutants": 1,
+        "killed": 1,
+        "survived": 0,
+        "timeout": 0,
+        "compile_error": 0,
+        "mutation_score_pct": 100.0,
+        "survivors": [],
+        "baseline_failing_tests": 0
+      },
+      "seeded_bugs": {
+        "status": "none",
+        "total": 0,
+        "caught": 0,
+        "bugs": []
+      },
+      "raw": {
+        "job_status": "succeeded",
+        "job_error": null,
+        "verification_result": {
+          "job_id": "33835ec3-196a-4df6-a3ff-cba659581ccb",
+          "fixture": "calculator",
+          "function": "add",
+          "model": "openai/gpt-oss-20b",
+          "options": {
+            "coverage": true,
+            "sanitizers": true,
+            "static": true
+          },
+          "created_at": "2026-12-26T17:30:01.884Z",
+          "started_at": "2026-12-26T17:30:01.885Z",
+          "completed_at": "2026-12-26T17:30:11.417Z",
+          "verdict": "passed",
+          "verdict_summary": "PASSED: 5/5 executed tests passed; 0 sanitizer findings.",
+          "summary": {
+            "tests_generated": 5,
+            "tests_rejected": 0,
+            "tests_executed": 5,
+            "passed": 5,
+            "failed": 0,
+            "compile_success_before_repair": 4,
+            "compile_success_after_repair": 5
+          },
+          "tests": [
+            {
+              "name": "positive values",
+              "category": "functional",
+              "intent": "Adds positive integers",
+              "code": "EXPECT_EQ(add(2, 3), 5);",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "negative values",
+              "category": "functional",
+              "intent": "Adds negative integers",
+              "code": "EXPECT_EQ(add(-2, -3), -5);",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "zero identity",
+              "category": "edge_case",
+              "intent": "Zero is the additive identity",
+              "code": "EXPECT_EQ(add(0, 8), 8);",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "mixed signs",
+              "category": "edge_case",
+              "intent": "Opposite signs cancel",
+              "code": "EXPECT_EQ(add(-7, 7), 0);",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "compile error probe",
+              "category": "invalid",
+              "intent": "Malformed body is repaired through the production repair path",
+              "code": "EXPECT_EQ(add(4, 5), 9);",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 1
+            }
+          ],
+          "rejected": [],
+          "coverage": {
+            "status": "ok",
+            "line_coverage_pct": 5.2631578947368425,
+            "branch_coverage_pct": 0.0,
+            "uncovered_lines": [
+              9,
+              10,
+              13,
+              14,
+              17,
+              18,
+              19,
+              21,
+              22,
+              24,
+              25,
+              26,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              35,
+              36,
+              37,
+              39,
+              40,
+              41,
+              43,
+              44,
+              45,
+              47,
+              48,
+              49,
+              51,
+              52,
+              54,
+              55,
+              57,
+              58
+            ],
+            "detail": "Apple LLVM version 17.0.0; via gcov; target source only"
+          },
+          "sanitizers": {
+            "status": "ok",
+            "findings": [],
+            "detail": "ASan/UBSan clean; ASAN_OPTIONS=detect_leaks=1; leak detection unsupported on this platform"
+          },
+          "static": {
+            "status": "unavailable",
+            "findings": [
+              {
+                "kind": "static",
+                "severity": "low",
+                "file": "calculator/calculator.cpp",
+                "line": null,
+                "message": "source=cppcheck; status unavailable: not installed. Install on macOS with `brew install cppcheck`."
+              }
+            ],
+            "detail": "cppcheck not installed"
+          },
+          "findings": [
+            {
+              "kind": "static",
+              "severity": "low",
+              "file": "calculator/calculator.cpp",
+              "line": null,
+              "message": "source=cppcheck; status unavailable: not installed. Install on macOS with `brew install cppcheck`."
+            }
+          ]
+        },
+        "mutation_result": {
+          "fixture": "calculator",
+          "function": "add",
+          "total_mutants": 1,
+          "killed": 1,
+          "survived": 0,
+          "timeout": 0,
+          "compile_error": 0,
+          "mutation_score_pct": 100.0,
+          "survivors": []
+        }
+      }
+    },
+    {
+      "fixture": "calculator",
+      "function": "subtract",
+      "status": "succeeded",
+      "error": null,
+      "model": "fake-deterministic (no LLM; dry-run only)",
+      "temperature": null,
+      "date": "2026-12-26",
+      "api_cost": "not measured",
+      "generated_tests": 5,
+      "rejected_tests": 0,
+      "compile": {
+        "denominator": 5,
+        "first_try_success": 5,
+        "after_repair_success": 5,
+        "first_try_rate_pct": 100.0,
+        "after_repair_rate_pct": 100.0,
+        "repair_rounds_total": 0,
+        "repair_rounds_by_test": {}
+      },
+      "pass_fail": {
+        "passed": 5,
+        "failed": 0,
+        "executed": 5,
+        "status_counts": {
+          "pass": 5
+        }
+      },
+      "verdict": "passed",
+      "verdict_summary": "PASSED: 5/5 executed tests passed; 0 sanitizer findings.",
+      "coverage": {
+        "status": "ok",
+        "line_coverage_pct": 5.2631578947368425,
+        "branch_coverage_pct": 0.0,
+        "uncovered_lines": [
+          5,
+          6,
+          13,
+          14,
+          17,
+          18,
+          19,
+          21,
+          22,
+          24,
+          25,
+          26,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          35,
+          36,
+          37,
+          39,
+          40,
+          41,
+          43,
+          44,
+          45,
+          47,
+          48,
+          49,
+          51,
+          52,
+          54,
+          55,
+          57,
+          58
+        ],
+        "detail": "Apple LLVM version 17.0.0; via gcov; target source only"
+      },
+      "sanitizers": {
+        "status": "ok",
+        "finding_count": 0,
+        "detail": "ASan/UBSan clean; ASAN_OPTIONS=detect_leaks=1; leak detection unsupported on this platform"
+      },
+      "static": {
+        "status": "unavailable",
+        "finding_count": 1,
+        "detail": "cppcheck not installed"
+      },
+      "runtime_s": {
+        "total": 9.701,
+        "verification": 8.852,
+        "mutation": 0.846,
+        "seeded_scoring": 0.0
+      },
+      "mutation": {
+        "status": "ok",
+        "detail": null,
+        "total_mutants": 1,
+        "killed": 1,
+        "survived": 0,
+        "timeout": 0,
+        "compile_error": 0,
+        "mutation_score_pct": 100.0,
+        "survivors": [],
+        "baseline_failing_tests": 0
+      },
+      "seeded_bugs": {
+        "status": "none",
+        "total": 0,
+        "caught": 0,
+        "bugs": []
+      },
+      "raw": {
+        "job_status": "succeeded",
+        "job_error": null,
+        "verification_result": {
+          "job_id": "f82b428c-f5f0-4184-90c4-8722bb664586",
+          "fixture": "calculator",
+          "function": "subtract",
+          "model": "openai/gpt-oss-20b",
+          "options": {
+            "coverage": true,
+            "sanitizers": true,
+            "static": true
+          },
+          "created_at": "2026-12-26T17:30:12.390Z",
+          "started_at": "2026-12-26T17:30:12.393Z",
+          "completed_at": "2026-12-26T17:30:21.243Z",
+          "verdict": "passed",
+          "verdict_summary": "PASSED: 5/5 executed tests passed; 0 sanitizer findings.",
+          "summary": {
+            "tests_generated": 5,
+            "tests_rejected": 0,
+            "tests_executed": 5,
+            "passed": 5,
+            "failed": 0,
+            "compile_success_before_repair": 5,
+            "compile_success_after_repair": 5
+          },
+          "tests": [
+            {
+              "name": "positive result",
+              "category": "functional",
+              "intent": "Subtracts smaller from larger",
+              "code": "EXPECT_EQ(subtract(10, 4), 6);",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "negative result",
+              "category": "functional",
+              "intent": "Subtracts larger from smaller",
+              "code": "EXPECT_EQ(subtract(4, 10), -6);",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "equal operands",
+              "category": "edge_case",
+              "intent": "Equal operands yield zero",
+              "code": "EXPECT_EQ(subtract(5, 5), 0);",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "zero left",
+              "category": "edge_case",
+              "intent": "Zero minus negative is positive",
+              "code": "EXPECT_EQ(subtract(0, -3), 3);",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "large operands",
+              "category": "invalid",
+              "intent": "Large operands remain in range",
+              "code": "EXPECT_EQ(subtract(1000000, 1), 999999);",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            }
+          ],
+          "rejected": [],
+          "coverage": {
+            "status": "ok",
+            "line_coverage_pct": 5.2631578947368425,
+            "branch_coverage_pct": 0.0,
+            "uncovered_lines": [
+              5,
+              6,
+              13,
+              14,
+              17,
+              18,
+              19,
+              21,
+              22,
+              24,
+              25,
+              26,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              35,
+              36,
+              37,
+              39,
+              40,
+              41,
+              43,
+              44,
+              45,
+              47,
+              48,
+              49,
+              51,
+              52,
+              54,
+              55,
+              57,
+              58
+            ],
+            "detail": "Apple LLVM version 17.0.0; via gcov; target source only"
+          },
+          "sanitizers": {
+            "status": "ok",
+            "findings": [],
+            "detail": "ASan/UBSan clean; ASAN_OPTIONS=detect_leaks=1; leak detection unsupported on this platform"
+          },
+          "static": {
+            "status": "unavailable",
+            "findings": [
+              {
+                "kind": "static",
+                "severity": "low",
+                "file": "calculator/calculator.cpp",
+                "line": null,
+                "message": "source=cppcheck; status unavailable: not installed. Install on macOS with `brew install cppcheck`."
+              }
+            ],
+            "detail": "cppcheck not installed"
+          },
+          "findings": [
+            {
+              "kind": "static",
+              "severity": "low",
+              "file": "calculator/calculator.cpp",
+              "line": null,
+              "message": "source=cppcheck; status unavailable: not installed. Install on macOS with `brew install cppcheck`."
+            }
+          ]
+        },
+        "mutation_result": {
+          "fixture": "calculator",
+          "function": "subtract",
+          "total_mutants": 1,
+          "killed": 1,
+          "survived": 0,
+          "timeout": 0,
+          "compile_error": 0,
+          "mutation_score_pct": 100.0,
+          "survivors": []
+        }
+      }
+    },
+    {
+      "fixture": "calculator",
+      "function": "multiply",
+      "status": "succeeded",
+      "error": null,
+      "model": "fake-deterministic (no LLM; dry-run only)",
+      "temperature": null,
+      "date": "2026-12-26",
+      "api_cost": "not measured",
+      "generated_tests": 5,
+      "rejected_tests": 0,
+      "compile": {
+        "denominator": 5,
+        "first_try_success": 5,
+        "after_repair_success": 5,
+        "first_try_rate_pct": 100.0,
+        "after_repair_rate_pct": 100.0,
+        "repair_rounds_total": 0,
+        "repair_rounds_by_test": {}
+      },
+      "pass_fail": {
+        "passed": 5,
+        "failed": 0,
+        "executed": 5,
+        "status_counts": {
+          "pass": 5
+        }
+      },
+      "verdict": "passed",
+      "verdict_summary": "PASSED: 5/5 executed tests passed; 0 sanitizer findings.",
+      "coverage": {
+        "status": "ok",
+        "line_coverage_pct": 5.2631578947368425,
+        "branch_coverage_pct": 0.0,
+        "uncovered_lines": [
+          5,
+          6,
+          9,
+          10,
+          17,
+          18,
+          19,
+          21,
+          22,
+          24,
+          25,
+          26,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          35,
+          36,
+          37,
+          39,
+          40,
+          41,
+          43,
+          44,
+          45,
+          47,
+          48,
+          49,
+          51,
+          52,
+          54,
+          55,
+          57,
+          58
+        ],
+        "detail": "Apple LLVM version 17.0.0; via gcov; target source only"
+      },
+      "sanitizers": {
+        "status": "ok",
+        "finding_count": 0,
+        "detail": "ASan/UBSan clean; ASAN_OPTIONS=detect_leaks=1; leak detection unsupported on this platform"
+      },
+      "static": {
+        "status": "unavailable",
+        "finding_count": 1,
+        "detail": "cppcheck not installed"
+      },
+      "runtime_s": {
+        "total": 8.832,
+        "verification": 7.759,
+        "mutation": 1.071,
+        "seeded_scoring": 0.0
+      },
+      "mutation": {
+        "status": "ok",
+        "detail": null,
+        "total_mutants": 1,
+        "killed": 1,
+        "survived": 0,
+        "timeout": 0,
+        "compile_error": 0,
+        "mutation_score_pct": 100.0,
+        "survivors": [],
+        "baseline_failing_tests": 0
+      },
+      "seeded_bugs": {
+        "status": "none",
+        "total": 0,
+        "caught": 0,
+        "bugs": []
+      },
+      "raw": {
+        "job_status": "succeeded",
+        "job_error": null,
+        "verification_result": {
+          "job_id": "4c98a4b2-8035-4986-bc7e-ed6d0d44f444",
+          "fixture": "calculator",
+          "function": "multiply",
+          "model": "openai/gpt-oss-20b",
+          "options": {
+            "coverage": true,
+            "sanitizers": true,
+            "static": true
+          },
+          "created_at": "2026-12-26T17:30:22.091Z",
+          "started_at": "2026-12-26T17:30:22.093Z",
+          "completed_at": "2026-12-26T17:30:29.850Z",
+          "verdict": "passed",
+          "verdict_summary": "PASSED: 5/5 executed tests passed; 0 sanitizer findings.",
+          "summary": {
+            "tests_generated": 5,
+            "tests_rejected": 0,
+            "tests_executed": 5,
+            "passed": 5,
+            "failed": 0,
+            "compile_success_before_repair": 5,
+            "compile_success_after_repair": 5
+          },
+          "tests": [
+            {
+              "name": "positive product",
+              "category": "functional",
+              "intent": "Multiplies positive integers",
+              "code": "EXPECT_EQ(multiply(6, 7), 42);",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "mixed sign product",
+              "category": "functional",
+              "intent": "Multiplies positive and negative",
+              "code": "EXPECT_EQ(multiply(-3, 4), -12);",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "zero product",
+              "category": "edge_case",
+              "intent": "Anything times zero is zero",
+              "code": "EXPECT_EQ(multiply(0, 12345), 0);",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "identity product",
+              "category": "edge_case",
+              "intent": "One is multiplicative identity",
+              "code": "EXPECT_EQ(multiply(1, -9), -9);",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "two negatives",
+              "category": "invalid",
+              "intent": "Two negatives produce positive",
+              "code": "EXPECT_EQ(multiply(-5, -6), 30);",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            }
+          ],
+          "rejected": [],
+          "coverage": {
+            "status": "ok",
+            "line_coverage_pct": 5.2631578947368425,
+            "branch_coverage_pct": 0.0,
+            "uncovered_lines": [
+              5,
+              6,
+              9,
+              10,
+              17,
+              18,
+              19,
+              21,
+              22,
+              24,
+              25,
+              26,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              35,
+              36,
+              37,
+              39,
+              40,
+              41,
+              43,
+              44,
+              45,
+              47,
+              48,
+              49,
+              51,
+              52,
+              54,
+              55,
+              57,
+              58
+            ],
+            "detail": "Apple LLVM version 17.0.0; via gcov; target source only"
+          },
+          "sanitizers": {
+            "status": "ok",
+            "findings": [],
+            "detail": "ASan/UBSan clean; ASAN_OPTIONS=detect_leaks=1; leak detection unsupported on this platform"
+          },
+          "static": {
+            "status": "unavailable",
+            "findings": [
+              {
+                "kind": "static",
+                "severity": "low",
+                "file": "calculator/calculator.cpp",
+                "line": null,
+                "message": "source=cppcheck; status unavailable: not installed. Install on macOS with `brew install cppcheck`."
+              }
+            ],
+            "detail": "cppcheck not installed"
+          },
+          "findings": [
+            {
+              "kind": "static",
+              "severity": "low",
+              "file": "calculator/calculator.cpp",
+              "line": null,
+              "message": "source=cppcheck; status unavailable: not installed. Install on macOS with `brew install cppcheck`."
+            }
+          ]
+        },
+        "mutation_result": {
+          "fixture": "calculator",
+          "function": "multiply",
+          "total_mutants": 1,
+          "killed": 1,
+          "survived": 0,
+          "timeout": 0,
+          "compile_error": 0,
+          "mutation_score_pct": 100.0,
+          "survivors": []
+        }
+      }
+    },
+    {
+      "fixture": "calculator",
+      "function": "divide",
+      "status": "succeeded",
+      "error": null,
+      "model": "fake-deterministic (no LLM; dry-run only)",
+      "temperature": null,
+      "date": "2026-12-26",
+      "api_cost": "not measured",
+      "generated_tests": 5,
+      "rejected_tests": 0,
+      "compile": {
+        "denominator": 5,
+        "first_try_success": 5,
+        "after_repair_success": 5,
+        "first_try_rate_pct": 100.0,
+        "after_repair_rate_pct": 100.0,
+        "repair_rounds_total": 0,
+        "repair_rounds_by_test": {}
+      },
+      "pass_fail": {
+        "passed": 5,
+        "failed": 0,
+        "executed": 5,
+        "status_counts": {
+          "pass": 5
+        }
+      },
+      "verdict": "passed",
+      "verdict_summary": "PASSED: 5/5 executed tests passed; 0 sanitizer findings.",
+      "coverage": {
+        "status": "ok",
+        "line_coverage_pct": 10.526315789473685,
+        "branch_coverage_pct": 12.5,
+        "uncovered_lines": [
+          5,
+          6,
+          9,
+          10,
+          13,
+          14,
+          22,
+          24,
+          25,
+          26,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          35,
+          36,
+          37,
+          39,
+          40,
+          41,
+          43,
+          44,
+          45,
+          47,
+          48,
+          49,
+          51,
+          52,
+          54,
+          55,
+          57,
+          58
+        ],
+        "detail": "Apple LLVM version 17.0.0; via gcov; target source only"
+      },
+      "sanitizers": {
+        "status": "ok",
+        "finding_count": 0,
+        "detail": "ASan/UBSan clean; ASAN_OPTIONS=detect_leaks=1; leak detection unsupported on this platform"
+      },
+      "static": {
+        "status": "unavailable",
+        "finding_count": 1,
+        "detail": "cppcheck not installed"
+      },
+      "runtime_s": {
+        "total": 10.179,
+        "verification": 7.978,
+        "mutation": 2.199,
+        "seeded_scoring": 0.0
+      },
+      "mutation": {
+        "status": "ok",
+        "detail": null,
+        "total_mutants": 2,
+        "killed": 2,
+        "survived": 0,
+        "timeout": 0,
+        "compile_error": 0,
+        "mutation_score_pct": 100.0,
+        "survivors": [],
+        "baseline_failing_tests": 0
+      },
+      "seeded_bugs": {
+        "status": "none",
+        "total": 0,
+        "caught": 0,
+        "bugs": []
+      },
+      "raw": {
+        "job_status": "succeeded",
+        "job_error": null,
+        "verification_result": {
+          "job_id": "e70d5f63-0f09-4402-a642-eb438c9393aa",
+          "fixture": "calculator",
+          "function": "divide",
+          "model": "openai/gpt-oss-20b",
+          "options": {
+            "coverage": true,
+            "sanitizers": true,
+            "static": true
+          },
+          "created_at": "2026-12-26T17:30:30.923Z",
+          "started_at": "2026-12-26T17:30:30.924Z",
+          "completed_at": "2026-12-26T17:30:38.901Z",
+          "verdict": "passed",
+          "verdict_summary": "PASSED: 5/5 executed tests passed; 0 sanitizer findings.",
+          "summary": {
+            "tests_generated": 5,
+            "tests_rejected": 0,
+            "tests_executed": 5,
+            "passed": 5,
+            "failed": 0,
+            "compile_success_before_repair": 5,
+            "compile_success_after_repair": 5
+          },
+          "tests": [
+            {
+              "name": "exact division",
+              "category": "functional",
+              "intent": "Divides evenly",
+              "code": "EXPECT_NEAR(divide(10.0, 4.0), 2.5, 1e-9);",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "negative quotient",
+              "category": "functional",
+              "intent": "Divides negative numerator",
+              "code": "EXPECT_NEAR(divide(-9.0, 3.0), -3.0, 1e-9);",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "zero numerator",
+              "category": "edge_case",
+              "intent": "Zero divided by nonzero is zero",
+              "code": "EXPECT_NEAR(divide(0.0, 5.0), 0.0, 1e-9);",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "fractional quotient",
+              "category": "edge_case",
+              "intent": "Produces fractional quotient",
+              "code": "EXPECT_NEAR(divide(5.0, 2.0), 2.5, 1e-9);",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "zero denominator",
+              "category": "invalid",
+              "intent": "Zero denominator throws",
+              "code": "EXPECT_THROWS(divide(1.0, 0.0));",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            }
+          ],
+          "rejected": [],
+          "coverage": {
+            "status": "ok",
+            "line_coverage_pct": 10.526315789473685,
+            "branch_coverage_pct": 12.5,
+            "uncovered_lines": [
+              5,
+              6,
+              9,
+              10,
+              13,
+              14,
+              22,
+              24,
+              25,
+              26,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              35,
+              36,
+              37,
+              39,
+              40,
+              41,
+              43,
+              44,
+              45,
+              47,
+              48,
+              49,
+              51,
+              52,
+              54,
+              55,
+              57,
+              58
+            ],
+            "detail": "Apple LLVM version 17.0.0; via gcov; target source only"
+          },
+          "sanitizers": {
+            "status": "ok",
+            "findings": [],
+            "detail": "ASan/UBSan clean; ASAN_OPTIONS=detect_leaks=1; leak detection unsupported on this platform"
+          },
+          "static": {
+            "status": "unavailable",
+            "findings": [
+              {
+                "kind": "static",
+                "severity": "low",
+                "file": "calculator/calculator.cpp",
+                "line": null,
+                "message": "source=cppcheck; status unavailable: not installed. Install on macOS with `brew install cppcheck`."
+              }
+            ],
+            "detail": "cppcheck not installed"
+          },
+          "findings": [
+            {
+              "kind": "static",
+              "severity": "low",
+              "file": "calculator/calculator.cpp",
+              "line": null,
+              "message": "source=cppcheck; status unavailable: not installed. Install on macOS with `brew install cppcheck`."
+            }
+          ]
+        },
+        "mutation_result": {
+          "fixture": "calculator",
+          "function": "divide",
+          "total_mutants": 2,
+          "killed": 2,
+          "survived": 0,
+          "timeout": 0,
+          "compile_error": 0,
+          "mutation_score_pct": 100.0,
+          "survivors": []
+        }
+      }
+    },
+    {
+      "fixture": "calculator",
+      "function": "factorial",
+      "status": "succeeded",
+      "error": null,
+      "model": "fake-deterministic (no LLM; dry-run only)",
+      "temperature": null,
+      "date": "2026-12-26",
+      "api_cost": "not measured",
+      "generated_tests": 5,
+      "rejected_tests": 0,
+      "compile": {
+        "denominator": 5,
+        "first_try_success": 5,
+        "after_repair_success": 5,
+        "first_try_rate_pct": 100.0,
+        "after_repair_rate_pct": 100.0,
+        "repair_rounds_total": 0,
+        "repair_rounds_by_test": {}
+      },
+      "pass_fail": {
+        "passed": 5,
+        "failed": 0,
+        "executed": 5,
+        "status_counts": {
+          "pass": 5
+        }
+      },
+      "verdict": "passed",
+      "verdict_summary": "PASSED: 5/5 executed tests passed; 0 sanitizer findings.",
+      "coverage": {
+        "status": "ok",
+        "line_coverage_pct": 21.05263157894737,
+        "branch_coverage_pct": 20.833333333333332,
+        "uncovered_lines": [
+          5,
+          6,
+          9,
+          10,
+          13,
+          14,
+          17,
+          18,
+          19,
+          21,
+          22,
+          33,
+          35,
+          36,
+          37,
+          39,
+          40,
+          41,
+          43,
+          44,
+          45,
+          47,
+          48,
+          49,
+          51,
+          52,
+          54,
+          55,
+          57,
+          58
+        ],
+        "detail": "Apple LLVM version 17.0.0; via gcov; target source only"
+      },
+      "sanitizers": {
+        "status": "ok",
+        "finding_count": 0,
+        "detail": "ASan/UBSan clean; ASAN_OPTIONS=detect_leaks=1; leak detection unsupported on this platform"
+      },
+      "static": {
+        "status": "unavailable",
+        "finding_count": 1,
+        "detail": "cppcheck not installed"
+      },
+      "runtime_s": {
+        "total": 15.817,
+        "verification": 8.584,
+        "mutation": 7.231,
+        "seeded_scoring": 0.0
+      },
+      "mutation": {
+        "status": "ok",
+        "detail": null,
+        "total_mutants": 7,
+        "killed": 7,
+        "survived": 0,
+        "timeout": 0,
+        "compile_error": 0,
+        "mutation_score_pct": 100.0,
+        "survivors": [],
+        "baseline_failing_tests": 0
+      },
+      "seeded_bugs": {
+        "status": "none",
+        "total": 0,
+        "caught": 0,
+        "bugs": []
+      },
+      "raw": {
+        "job_status": "succeeded",
+        "job_error": null,
+        "verification_result": {
+          "job_id": "a8466d8f-b531-4b96-b64f-a67bb53b305a",
+          "fixture": "calculator",
+          "function": "factorial",
+          "model": "openai/gpt-oss-20b",
+          "options": {
+            "coverage": true,
+            "sanitizers": true,
+            "static": true
+          },
+          "created_at": "2026-12-26T17:30:41.102Z",
+          "started_at": "2026-12-26T17:30:41.104Z",
+          "completed_at": "2026-12-26T17:30:49.686Z",
+          "verdict": "passed",
+          "verdict_summary": "PASSED: 5/5 executed tests passed; 0 sanitizer findings.",
+          "summary": {
+            "tests_generated": 5,
+            "tests_rejected": 0,
+            "tests_executed": 5,
+            "passed": 5,
+            "failed": 0,
+            "compile_success_before_repair": 5,
+            "compile_success_after_repair": 5
+          },
+          "tests": [
+            {
+              "name": "zero factorial",
+              "category": "functional",
+              "intent": "Zero factorial is one",
+              "code": "EXPECT_EQ(factorial(0), 1);",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "five factorial",
+              "category": "functional",
+              "intent": "Five factorial is 120",
+              "code": "EXPECT_EQ(factorial(5), 120);",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "one factorial",
+              "category": "edge_case",
+              "intent": "One factorial is one",
+              "code": "EXPECT_EQ(factorial(1), 1);",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "six factorial",
+              "category": "edge_case",
+              "intent": "Six factorial is 720",
+              "code": "EXPECT_EQ(factorial(6), 720);",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "negative input",
+              "category": "invalid",
+              "intent": "Negative input throws",
+              "code": "EXPECT_THROWS(factorial(-1));",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            }
+          ],
+          "rejected": [],
+          "coverage": {
+            "status": "ok",
+            "line_coverage_pct": 21.05263157894737,
+            "branch_coverage_pct": 20.833333333333332,
+            "uncovered_lines": [
+              5,
+              6,
+              9,
+              10,
+              13,
+              14,
+              17,
+              18,
+              19,
+              21,
+              22,
+              33,
+              35,
+              36,
+              37,
+              39,
+              40,
+              41,
+              43,
+              44,
+              45,
+              47,
+              48,
+              49,
+              51,
+              52,
+              54,
+              55,
+              57,
+              58
+            ],
+            "detail": "Apple LLVM version 17.0.0; via gcov; target source only"
+          },
+          "sanitizers": {
+            "status": "ok",
+            "findings": [],
+            "detail": "ASan/UBSan clean; ASAN_OPTIONS=detect_leaks=1; leak detection unsupported on this platform"
+          },
+          "static": {
+            "status": "unavailable",
+            "findings": [
+              {
+                "kind": "static",
+                "severity": "low",
+                "file": "calculator/calculator.cpp",
+                "line": null,
+                "message": "source=cppcheck; status unavailable: not installed. Install on macOS with `brew install cppcheck`."
+              }
+            ],
+            "detail": "cppcheck not installed"
+          },
+          "findings": [
+            {
+              "kind": "static",
+              "severity": "low",
+              "file": "calculator/calculator.cpp",
+              "line": null,
+              "message": "source=cppcheck; status unavailable: not installed. Install on macOS with `brew install cppcheck`."
+            }
+          ]
+        },
+        "mutation_result": {
+          "fixture": "calculator",
+          "function": "factorial",
+          "total_mutants": 7,
+          "killed": 7,
+          "survived": 0,
+          "timeout": 0,
+          "compile_error": 0,
+          "mutation_score_pct": 100.0,
+          "survivors": []
+        }
+      }
+    },
+    {
+      "fixture": "calculator",
+      "function": "is_prime",
+      "status": "succeeded",
+      "error": null,
+      "model": "fake-deterministic (no LLM; dry-run only)",
+      "temperature": null,
+      "date": "2026-12-26",
+      "api_cost": "not measured",
+      "generated_tests": 5,
+      "rejected_tests": 0,
+      "compile": {
+        "denominator": 5,
+        "first_try_success": 5,
+        "after_repair_success": 5,
+        "first_try_rate_pct": 100.0,
+        "after_repair_rate_pct": 100.0,
+        "repair_rounds_total": 0,
+        "repair_rounds_by_test": {}
+      },
+      "pass_fail": {
+        "passed": 5,
+        "failed": 0,
+        "executed": 5,
+        "status_counts": {
+          "pass": 5
+        }
+      },
+      "verdict": "passed",
+      "verdict_summary": "PASSED: 5/5 executed tests passed; 0 sanitizer findings.",
+      "coverage": {
+        "status": "ok",
+        "line_coverage_pct": 23.68421052631579,
+        "branch_coverage_pct": 25.0,
+        "uncovered_lines": [
+          5,
+          6,
+          9,
+          10,
+          13,
+          14,
+          17,
+          18,
+          19,
+          21,
+          22,
+          24,
+          25,
+          26,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          47,
+          48,
+          49,
+          51,
+          52,
+          54,
+          55,
+          57,
+          58
+        ],
+        "detail": "Apple LLVM version 17.0.0; via gcov; target source only"
+      },
+      "sanitizers": {
+        "status": "ok",
+        "finding_count": 0,
+        "detail": "ASan/UBSan clean; ASAN_OPTIONS=detect_leaks=1; leak detection unsupported on this platform"
+      },
+      "static": {
+        "status": "unavailable",
+        "finding_count": 1,
+        "detail": "cppcheck not installed"
+      },
+      "runtime_s": {
+        "total": 21.516,
+        "verification": 10.727,
+        "mutation": 10.784,
+        "seeded_scoring": 0.0
+      },
+      "mutation": {
+        "status": "ok",
+        "detail": null,
+        "total_mutants": 10,
+        "killed": 9,
+        "survived": 1,
+        "timeout": 0,
+        "compile_error": 0,
+        "mutation_score_pct": 90.0,
+        "survivors": [
+          {
+            "id": 6,
+            "operator": "relational",
+            "file": "benchmarks/fixtures/calculator/calculator.cpp",
+            "line": 39,
+            "original": "for (int divisor = 2; divisor <= value / divisor; ++divisor) {",
+            "mutated": "for (int divisor = 2; divisor < value / divisor; ++divisor) {",
+            "diff": "for (int divisor = 2; divisor <= value / divisor; ++divisor) { -> for (int divisor = 2; divisor < value / divisor; ++divisor) {"
+          }
+        ],
+        "baseline_failing_tests": 0
+      },
+      "seeded_bugs": {
+        "status": "none",
+        "total": 0,
+        "caught": 0,
+        "bugs": []
+      },
+      "raw": {
+        "job_status": "succeeded",
+        "job_error": null,
+        "verification_result": {
+          "job_id": "7be8dd87-1105-43a2-9ec7-f447def61efc",
+          "fixture": "calculator",
+          "function": "is_prime",
+          "model": "openai/gpt-oss-20b",
+          "options": {
+            "coverage": true,
+            "sanitizers": true,
+            "static": true
+          },
+          "created_at": "2026-12-26T17:30:56.919Z",
+          "started_at": "2026-12-26T17:30:56.923Z",
+          "completed_at": "2026-12-26T17:31:07.649Z",
+          "verdict": "passed",
+          "verdict_summary": "PASSED: 5/5 executed tests passed; 0 sanitizer findings.",
+          "summary": {
+            "tests_generated": 5,
+            "tests_rejected": 0,
+            "tests_executed": 5,
+            "passed": 5,
+            "failed": 0,
+            "compile_success_before_repair": 5,
+            "compile_success_after_repair": 5
+          },
+          "tests": [
+            {
+              "name": "prime number",
+              "category": "functional",
+              "intent": "Recognizes seven as prime",
+              "code": "EXPECT_TRUE(is_prime(7));",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "composite number",
+              "category": "functional",
+              "intent": "Recognizes ten as composite",
+              "code": "EXPECT_FALSE(is_prime(10));",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "one is not prime",
+              "category": "edge_case",
+              "intent": "One is not prime",
+              "code": "EXPECT_FALSE(is_prime(1));",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "two is prime",
+              "category": "edge_case",
+              "intent": "Two is prime",
+              "code": "EXPECT_TRUE(is_prime(2));",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "negative is not prime",
+              "category": "invalid",
+              "intent": "Negative inputs are not prime",
+              "code": "EXPECT_FALSE(is_prime(-5));",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            }
+          ],
+          "rejected": [],
+          "coverage": {
+            "status": "ok",
+            "line_coverage_pct": 23.68421052631579,
+            "branch_coverage_pct": 25.0,
+            "uncovered_lines": [
+              5,
+              6,
+              9,
+              10,
+              13,
+              14,
+              17,
+              18,
+              19,
+              21,
+              22,
+              24,
+              25,
+              26,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              47,
+              48,
+              49,
+              51,
+              52,
+              54,
+              55,
+              57,
+              58
+            ],
+            "detail": "Apple LLVM version 17.0.0; via gcov; target source only"
+          },
+          "sanitizers": {
+            "status": "ok",
+            "findings": [],
+            "detail": "ASan/UBSan clean; ASAN_OPTIONS=detect_leaks=1; leak detection unsupported on this platform"
+          },
+          "static": {
+            "status": "unavailable",
+            "findings": [
+              {
+                "kind": "static",
+                "severity": "low",
+                "file": "calculator/calculator.cpp",
+                "line": null,
+                "message": "source=cppcheck; status unavailable: not installed. Install on macOS with `brew install cppcheck`."
+              }
+            ],
+            "detail": "cppcheck not installed"
+          },
+          "findings": [
+            {
+              "kind": "static",
+              "severity": "low",
+              "file": "calculator/calculator.cpp",
+              "line": null,
+              "message": "source=cppcheck; status unavailable: not installed. Install on macOS with `brew install cppcheck`."
+            }
+          ]
+        },
+        "mutation_result": {
+          "fixture": "calculator",
+          "function": "is_prime",
+          "total_mutants": 10,
+          "killed": 9,
+          "survived": 1,
+          "timeout": 0,
+          "compile_error": 0,
+          "mutation_score_pct": 90.0,
+          "survivors": [
+            {
+              "id": 6,
+              "operator": "relational",
+              "file": "benchmarks/fixtures/calculator/calculator.cpp",
+              "line": 39,
+              "original": "for (int divisor = 2; divisor <= value / divisor; ++divisor) {",
+              "mutated": "for (int divisor = 2; divisor < value / divisor; ++divisor) {",
+              "diff": "for (int divisor = 2; divisor <= value / divisor; ++divisor) { -> for (int divisor = 2; divisor < value / divisor; ++divisor) {"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fixture": "calculator",
+      "function": "clamp",
+      "status": "succeeded",
+      "error": null,
+      "model": "fake-deterministic (no LLM; dry-run only)",
+      "temperature": null,
+      "date": "2026-12-26",
+      "api_cost": "not measured",
+      "generated_tests": 5,
+      "rejected_tests": 0,
+      "compile": {
+        "denominator": 5,
+        "first_try_success": 5,
+        "after_repair_success": 5,
+        "first_try_rate_pct": 100.0,
+        "after_repair_rate_pct": 100.0,
+        "repair_rounds_total": 0,
+        "repair_rounds_by_test": {}
+      },
+      "pass_fail": {
+        "passed": 5,
+        "failed": 0,
+        "executed": 5,
+        "status_counts": {
+          "pass": 5
+        }
+      },
+      "verdict": "passed",
+      "verdict_summary": "PASSED: 5/5 executed tests passed; 0 sanitizer findings.",
+      "coverage": {
+        "status": "ok",
+        "line_coverage_pct": 23.68421052631579,
+        "branch_coverage_pct": 29.166666666666668,
+        "uncovered_lines": [
+          5,
+          6,
+          9,
+          10,
+          13,
+          14,
+          17,
+          18,
+          19,
+          21,
+          22,
+          24,
+          25,
+          26,
+          28,
+          29,
+          30,
+          31,
+          32,
+          33,
+          35,
+          36,
+          37,
+          39,
+          40,
+          41,
+          43,
+          44,
+          45
+        ],
+        "detail": "Apple LLVM version 17.0.0; via gcov; target source only"
+      },
+      "sanitizers": {
+        "status": "ok",
+        "finding_count": 0,
+        "detail": "ASan/UBSan clean; ASAN_OPTIONS=detect_leaks=1; leak detection unsupported on this platform"
+      },
+      "static": {
+        "status": "unavailable",
+        "finding_count": 1,
+        "detail": "cppcheck not installed"
+      },
+      "runtime_s": {
+        "total": 12.803,
+        "verification": 9.757,
+        "mutation": 3.043,
+        "seeded_scoring": 0.0
+      },
+      "mutation": {
+        "status": "ok",
+        "detail": null,
+        "total_mutants": 3,
+        "killed": 1,
+        "survived": 2,
+        "timeout": 0,
+        "compile_error": 0,
+        "mutation_score_pct": 33.3,
+        "survivors": [
+          {
+            "id": 2,
+            "operator": "relational",
+            "file": "benchmarks/fixtures/calculator/calculator.cpp",
+            "line": 51,
+            "original": "if (value < lower) {",
+            "mutated": "if (value <= lower) {",
+            "diff": "if (value < lower) { -> if (value <= lower) {"
+          },
+          {
+            "id": 3,
+            "operator": "relational",
+            "file": "benchmarks/fixtures/calculator/calculator.cpp",
+            "line": 54,
+            "original": "if (value > upper) {",
+            "mutated": "if (value >= upper) {",
+            "diff": "if (value > upper) { -> if (value >= upper) {"
+          }
+        ],
+        "baseline_failing_tests": 0
+      },
+      "seeded_bugs": {
+        "status": "none",
+        "total": 0,
+        "caught": 0,
+        "bugs": []
+      },
+      "raw": {
+        "job_status": "succeeded",
+        "job_error": null,
+        "verification_result": {
+          "job_id": "71b65adc-d405-4fdb-b131-9214e0236cc5",
+          "fixture": "calculator",
+          "function": "clamp",
+          "model": "openai/gpt-oss-20b",
+          "options": {
+            "coverage": true,
+            "sanitizers": true,
+            "static": true
+          },
+          "created_at": "2026-12-26T17:31:18.434Z",
+          "started_at": "2026-12-26T17:31:18.438Z",
+          "completed_at": "2026-12-26T17:31:28.193Z",
+          "verdict": "passed",
+          "verdict_summary": "PASSED: 5/5 executed tests passed; 0 sanitizer findings.",
+          "summary": {
+            "tests_generated": 5,
+            "tests_rejected": 0,
+            "tests_executed": 5,
+            "passed": 5,
+            "failed": 0,
+            "compile_success_before_repair": 5,
+            "compile_success_after_repair": 5
+          },
+          "tests": [
+            {
+              "name": "inside bounds",
+              "category": "functional",
+              "intent": "Value within bounds is unchanged",
+              "code": "EXPECT_EQ(clamp(5, 1, 10), 5);",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "below lower",
+              "category": "functional",
+              "intent": "Value below lower clamps up",
+              "code": "EXPECT_EQ(clamp(-3, 0, 4), 0);",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "above upper",
+              "category": "edge_case",
+              "intent": "Value above upper clamps down",
+              "code": "EXPECT_EQ(clamp(99, 0, 10), 10);",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "degenerate bounds",
+              "category": "edge_case",
+              "intent": "Equal bounds return the bound",
+              "code": "EXPECT_EQ(clamp(0, 0, 0), 0);",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "lower above upper",
+              "category": "invalid",
+              "intent": "Invalid bounds throw",
+              "code": "EXPECT_THROWS(clamp(5, 10, 1));",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            }
+          ],
+          "rejected": [],
+          "coverage": {
+            "status": "ok",
+            "line_coverage_pct": 23.68421052631579,
+            "branch_coverage_pct": 29.166666666666668,
+            "uncovered_lines": [
+              5,
+              6,
+              9,
+              10,
+              13,
+              14,
+              17,
+              18,
+              19,
+              21,
+              22,
+              24,
+              25,
+              26,
+              28,
+              29,
+              30,
+              31,
+              32,
+              33,
+              35,
+              36,
+              37,
+              39,
+              40,
+              41,
+              43,
+              44,
+              45
+            ],
+            "detail": "Apple LLVM version 17.0.0; via gcov; target source only"
+          },
+          "sanitizers": {
+            "status": "ok",
+            "findings": [],
+            "detail": "ASan/UBSan clean; ASAN_OPTIONS=detect_leaks=1; leak detection unsupported on this platform"
+          },
+          "static": {
+            "status": "unavailable",
+            "findings": [
+              {
+                "kind": "static",
+                "severity": "low",
+                "file": "calculator/calculator.cpp",
+                "line": null,
+                "message": "source=cppcheck; status unavailable: not installed. Install on macOS with `brew install cppcheck`."
+              }
+            ],
+            "detail": "cppcheck not installed"
+          },
+          "findings": [
+            {
+              "kind": "static",
+              "severity": "low",
+              "file": "calculator/calculator.cpp",
+              "line": null,
+              "message": "source=cppcheck; status unavailable: not installed. Install on macOS with `brew install cppcheck`."
+            }
+          ]
+        },
+        "mutation_result": {
+          "fixture": "calculator",
+          "function": "clamp",
+          "total_mutants": 3,
+          "killed": 1,
+          "survived": 2,
+          "timeout": 0,
+          "compile_error": 0,
+          "mutation_score_pct": 33.3,
+          "survivors": [
+            {
+              "id": 2,
+              "operator": "relational",
+              "file": "benchmarks/fixtures/calculator/calculator.cpp",
+              "line": 51,
+              "original": "if (value < lower) {",
+              "mutated": "if (value <= lower) {",
+              "diff": "if (value < lower) { -> if (value <= lower) {"
+            },
+            {
+              "id": 3,
+              "operator": "relational",
+              "file": "benchmarks/fixtures/calculator/calculator.cpp",
+              "line": 54,
+              "original": "if (value > upper) {",
+              "mutated": "if (value >= upper) {",
+              "diff": "if (value > upper) { -> if (value >= upper) {"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fixture": "string_utils",
+      "function": "reverse_string",
+      "status": "succeeded",
+      "error": null,
+      "model": "fake-deterministic (no LLM; dry-run only)",
+      "temperature": null,
+      "date": "2026-12-26",
+      "api_cost": "not measured",
+      "generated_tests": 5,
+      "rejected_tests": 0,
+      "compile": {
+        "denominator": 5,
+        "first_try_success": 5,
+        "after_repair_success": 5,
+        "first_try_rate_pct": 100.0,
+        "after_repair_rate_pct": 100.0,
+        "repair_rounds_total": 0,
+        "repair_rounds_by_test": {}
+      },
+      "pass_fail": {
+        "passed": 1,
+        "failed": 4,
+        "executed": 5,
+        "status_counts": {
+          "fail": 4,
+          "pass": 1
+        }
+      },
+      "verdict": "failed",
+      "verdict_summary": "FAILED: 4 failed, 0 crashed/timed out, 0 compile errors; 0 sanitizer findings.",
+      "coverage": {
+        "status": "ok",
+        "line_coverage_pct": 24.242424242424242,
+        "branch_coverage_pct": 16.666666666666668,
+        "uncovered_lines": [
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          23,
+          26,
+          27,
+          28,
+          30,
+          31,
+          32,
+          34,
+          35,
+          36,
+          38,
+          39,
+          40,
+          41,
+          43,
+          44,
+          46,
+          47
+        ],
+        "detail": "Apple LLVM version 17.0.0; via gcov; target source only"
+      },
+      "sanitizers": {
+        "status": "ok",
+        "finding_count": 0,
+        "detail": "ASan/UBSan clean; ASAN_OPTIONS=detect_leaks=1; leak detection unsupported on this platform"
+      },
+      "static": {
+        "status": "unavailable",
+        "finding_count": 1,
+        "detail": "cppcheck not installed"
+      },
+      "runtime_s": {
+        "total": 20.606,
+        "verification": 10.762,
+        "mutation": 7.259,
+        "seeded_scoring": 2.581
+      },
+      "mutation": {
+        "status": "ok",
+        "detail": null,
+        "total_mutants": 6,
+        "killed": 4,
+        "survived": 2,
+        "timeout": 0,
+        "compile_error": 0,
+        "mutation_score_pct": 66.7,
+        "survivors": [
+          {
+            "id": 1,
+            "operator": "relational",
+            "file": "benchmarks/fixtures/string_utils/string_utils.cpp",
+            "line": 9,
+            "original": "for (std::size_t index = value.size(); index > 1; --index) {",
+            "mutated": "for (std::size_t index = value.size(); index >= 1; --index) {",
+            "diff": "for (std::size_t index = value.size(); index > 1; --index) { -> for (std::size_t index = value.size(); index >= 1; --index) {"
+          },
+          {
+            "id": 3,
+            "operator": "constant",
+            "file": "benchmarks/fixtures/string_utils/string_utils.cpp",
+            "line": 9,
+            "original": "for (std::size_t index = value.size(); index > 1; --index) {",
+            "mutated": "for (std::size_t index = value.size(); index > 0; --index) {",
+            "diff": "for (std::size_t index = value.size(); index > 1; --index) { -> for (std::size_t index = value.size(); index > 0; --index) {"
+          }
+        ],
+        "baseline_failing_tests": 4,
+        "baseline_failure_caveat": "Suite already fails on the unmutated fixture; mutation kills may include pre-existing failures rather than mutant-specific detection."
+      },
+      "seeded_bugs": {
+        "status": "ok",
+        "total": 1,
+        "caught": 1,
+        "bugs": [
+          {
+            "bug_id": "string_utils::reverse_string::bug_1",
+            "caught": true,
+            "catching_tests": [
+              "reverses word",
+              "reverses three letters",
+              "single character",
+              "two characters"
+            ]
+          }
+        ]
+      },
+      "raw": {
+        "job_status": "succeeded",
+        "job_error": null,
+        "verification_result": {
+          "job_id": "2e61d052-cc1d-413b-a92c-a24048666165",
+          "fixture": "string_utils",
+          "function": "reverse_string",
+          "model": "openai/gpt-oss-20b",
+          "options": {
+            "coverage": true,
+            "sanitizers": true,
+            "static": true
+          },
+          "created_at": "2026-12-26T17:31:31.237Z",
+          "started_at": "2026-12-26T17:31:31.241Z",
+          "completed_at": "2026-12-26T17:31:42.001Z",
+          "verdict": "failed",
+          "verdict_summary": "FAILED: 4 failed, 0 crashed/timed out, 0 compile errors; 0 sanitizer findings.",
+          "summary": {
+            "tests_generated": 5,
+            "tests_rejected": 0,
+            "tests_executed": 5,
+            "passed": 1,
+            "failed": 4,
+            "compile_success_before_repair": 5,
+            "compile_success_after_repair": 5
+          },
+          "tests": [
+            {
+              "name": "reverses word",
+              "category": "functional",
+              "intent": "Reverses a short word",
+              "code": "EXPECT_EQ(reverse_string(\"code\"), \"edoc\");",
+              "status": "fail",
+              "message": "<path> EXPECT_EQ(reverse_string(\"code\"), \"edoc\")",
+              "repair_rounds": 0
+            },
+            {
+              "name": "reverses three letters",
+              "category": "functional",
+              "intent": "Reverses abc",
+              "code": "EXPECT_EQ(reverse_string(\"abc\"), \"cba\");",
+              "status": "fail",
+              "message": "<path> EXPECT_EQ(reverse_string(\"abc\"), \"cba\")",
+              "repair_rounds": 0
+            },
+            {
+              "name": "empty string",
+              "category": "edge_case",
+              "intent": "Empty input is unchanged",
+              "code": "EXPECT_EQ(reverse_string(\"\"), \"\");",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "single character",
+              "category": "edge_case",
+              "intent": "Single character is unchanged",
+              "code": "EXPECT_EQ(reverse_string(\"a\"), \"a\");",
+              "status": "fail",
+              "message": "<path> EXPECT_EQ(reverse_string(\"a\"), \"a\")",
+              "repair_rounds": 0
+            },
+            {
+              "name": "two characters",
+              "category": "invalid",
+              "intent": "Two characters swap",
+              "code": "EXPECT_EQ(reverse_string(\"ab\"), \"ba\");",
+              "status": "fail",
+              "message": "<path> EXPECT_EQ(reverse_string(\"ab\"), \"ba\")",
+              "repair_rounds": 0
+            }
+          ],
+          "rejected": [],
+          "coverage": {
+            "status": "ok",
+            "line_coverage_pct": 24.242424242424242,
+            "branch_coverage_pct": 16.666666666666668,
+            "uncovered_lines": [
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23,
+              26,
+              27,
+              28,
+              30,
+              31,
+              32,
+              34,
+              35,
+              36,
+              38,
+              39,
+              40,
+              41,
+              43,
+              44,
+              46,
+              47
+            ],
+            "detail": "Apple LLVM version 17.0.0; via gcov; target source only"
+          },
+          "sanitizers": {
+            "status": "ok",
+            "findings": [],
+            "detail": "ASan/UBSan clean; ASAN_OPTIONS=detect_leaks=1; leak detection unsupported on this platform"
+          },
+          "static": {
+            "status": "unavailable",
+            "findings": [
+              {
+                "kind": "static",
+                "severity": "low",
+                "file": "string_utils/string_utils.cpp",
+                "line": null,
+                "message": "source=cppcheck; status unavailable: not installed. Install on macOS with `brew install cppcheck`."
+              }
+            ],
+            "detail": "cppcheck not installed"
+          },
+          "findings": [
+            {
+              "kind": "static",
+              "severity": "low",
+              "file": "string_utils/string_utils.cpp",
+              "line": null,
+              "message": "source=cppcheck; status unavailable: not installed. Install on macOS with `brew install cppcheck`."
+            }
+          ]
+        },
+        "mutation_result": {
+          "fixture": "string_utils",
+          "function": "reverse_string",
+          "total_mutants": 6,
+          "killed": 4,
+          "survived": 2,
+          "timeout": 0,
+          "compile_error": 0,
+          "mutation_score_pct": 66.7,
+          "survivors": [
+            {
+              "id": 1,
+              "operator": "relational",
+              "file": "benchmarks/fixtures/string_utils/string_utils.cpp",
+              "line": 9,
+              "original": "for (std::size_t index = value.size(); index > 1; --index) {",
+              "mutated": "for (std::size_t index = value.size(); index >= 1; --index) {",
+              "diff": "for (std::size_t index = value.size(); index > 1; --index) { -> for (std::size_t index = value.size(); index >= 1; --index) {"
+            },
+            {
+              "id": 3,
+              "operator": "constant",
+              "file": "benchmarks/fixtures/string_utils/string_utils.cpp",
+              "line": 9,
+              "original": "for (std::size_t index = value.size(); index > 1; --index) {",
+              "mutated": "for (std::size_t index = value.size(); index > 0; --index) {",
+              "diff": "for (std::size_t index = value.size(); index > 1; --index) { -> for (std::size_t index = value.size(); index > 0; --index) {"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fixture": "string_utils",
+      "function": "count_vowels",
+      "status": "succeeded",
+      "error": null,
+      "model": "fake-deterministic (no LLM; dry-run only)",
+      "temperature": null,
+      "date": "2026-12-26",
+      "api_cost": "not measured",
+      "generated_tests": 5,
+      "rejected_tests": 0,
+      "compile": {
+        "denominator": 5,
+        "first_try_success": 5,
+        "after_repair_success": 5,
+        "first_try_rate_pct": 100.0,
+        "after_repair_rate_pct": 100.0,
+        "repair_rounds_total": 0,
+        "repair_rounds_by_test": {}
+      },
+      "pass_fail": {
+        "passed": 5,
+        "failed": 0,
+        "executed": 5,
+        "status_counts": {
+          "pass": 5
+        }
+      },
+      "verdict": "passed",
+      "verdict_summary": "PASSED: 5/5 executed tests passed; 0 sanitizer findings.",
+      "coverage": {
+        "status": "ok",
+        "line_coverage_pct": 24.242424242424242,
+        "branch_coverage_pct": 40.0,
+        "uncovered_lines": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          26,
+          27,
+          28,
+          30,
+          31,
+          32,
+          34,
+          35,
+          36,
+          38,
+          39,
+          40,
+          41,
+          43,
+          44,
+          46,
+          47
+        ],
+        "detail": "Apple LLVM version 17.0.0; via gcov; target source only"
+      },
+      "sanitizers": {
+        "status": "ok",
+        "finding_count": 0,
+        "detail": "ASan/UBSan clean; ASAN_OPTIONS=detect_leaks=1; leak detection unsupported on this platform"
+      },
+      "static": {
+        "status": "unavailable",
+        "finding_count": 1,
+        "detail": "cppcheck not installed"
+      },
+      "runtime_s": {
+        "total": 23.573,
+        "verification": 10.411,
+        "mutation": 13.159,
+        "seeded_scoring": 0.0
+      },
+      "mutation": {
+        "status": "ok",
+        "detail": null,
+        "total_mutants": 12,
+        "killed": 10,
+        "survived": 0,
+        "timeout": 0,
+        "compile_error": 2,
+        "mutation_score_pct": 100.0,
+        "survivors": [],
+        "baseline_failing_tests": 0
+      },
+      "seeded_bugs": {
+        "status": "none",
+        "total": 0,
+        "caught": 0,
+        "bugs": []
+      },
+      "raw": {
+        "job_status": "succeeded",
+        "job_error": null,
+        "verification_result": {
+          "job_id": "ac63625d-3c71-41b0-b188-21afa9fe7786",
+          "fixture": "string_utils",
+          "function": "count_vowels",
+          "model": "openai/gpt-oss-20b",
+          "options": {
+            "coverage": true,
+            "sanitizers": true,
+            "static": true
+          },
+          "created_at": "2026-12-26T17:31:51.843Z",
+          "started_at": "2026-12-26T17:31:51.846Z",
+          "completed_at": "2026-12-26T17:32:02.256Z",
+          "verdict": "passed",
+          "verdict_summary": "PASSED: 5/5 executed tests passed; 0 sanitizer findings.",
+          "summary": {
+            "tests_generated": 5,
+            "tests_rejected": 0,
+            "tests_executed": 5,
+            "passed": 5,
+            "failed": 0,
+            "compile_success_before_repair": 5,
+            "compile_success_after_repair": 5
+          },
+          "tests": [
+            {
+              "name": "lowercase vowels",
+              "category": "functional",
+              "intent": "Counts vowels in hello",
+              "code": "EXPECT_EQ(count_vowels(\"hello\"), 2);",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "uppercase vowels",
+              "category": "functional",
+              "intent": "Counts uppercase vowels",
+              "code": "EXPECT_EQ(count_vowels(\"AEIOU\"), 5);",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "empty string",
+              "category": "edge_case",
+              "intent": "Empty input has zero vowels",
+              "code": "EXPECT_EQ(count_vowels(\"\"), 0);",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "no vowels",
+              "category": "edge_case",
+              "intent": "Consonants only",
+              "code": "EXPECT_EQ(count_vowels(\"rhythm\"), 0);",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "mixed case",
+              "category": "invalid",
+              "intent": "Counts mixed-case vowels",
+              "code": "EXPECT_EQ(count_vowels(\"aA\"), 2);",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            }
+          ],
+          "rejected": [],
+          "coverage": {
+            "status": "ok",
+            "line_coverage_pct": 24.242424242424242,
+            "branch_coverage_pct": 40.0,
+            "uncovered_lines": [
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              26,
+              27,
+              28,
+              30,
+              31,
+              32,
+              34,
+              35,
+              36,
+              38,
+              39,
+              40,
+              41,
+              43,
+              44,
+              46,
+              47
+            ],
+            "detail": "Apple LLVM version 17.0.0; via gcov; target source only"
+          },
+          "sanitizers": {
+            "status": "ok",
+            "findings": [],
+            "detail": "ASan/UBSan clean; ASAN_OPTIONS=detect_leaks=1; leak detection unsupported on this platform"
+          },
+          "static": {
+            "status": "unavailable",
+            "findings": [
+              {
+                "kind": "static",
+                "severity": "low",
+                "file": "string_utils/string_utils.cpp",
+                "line": null,
+                "message": "source=cppcheck; status unavailable: not installed. Install on macOS with `brew install cppcheck`."
+              }
+            ],
+            "detail": "cppcheck not installed"
+          },
+          "findings": [
+            {
+              "kind": "static",
+              "severity": "low",
+              "file": "string_utils/string_utils.cpp",
+              "line": null,
+              "message": "source=cppcheck; status unavailable: not installed. Install on macOS with `brew install cppcheck`."
+            }
+          ]
+        },
+        "mutation_result": {
+          "fixture": "string_utils",
+          "function": "count_vowels",
+          "total_mutants": 12,
+          "killed": 10,
+          "survived": 0,
+          "timeout": 0,
+          "compile_error": 2,
+          "mutation_score_pct": 100.0,
+          "survivors": []
+        }
+      }
+    },
+    {
+      "fixture": "string_utils",
+      "function": "is_palindrome",
+      "status": "succeeded",
+      "error": null,
+      "model": "fake-deterministic (no LLM; dry-run only)",
+      "temperature": null,
+      "date": "2026-12-26",
+      "api_cost": "not measured",
+      "generated_tests": 5,
+      "rejected_tests": 0,
+      "compile": {
+        "denominator": 5,
+        "first_try_success": 5,
+        "after_repair_success": 5,
+        "first_try_rate_pct": 100.0,
+        "after_repair_rate_pct": 100.0,
+        "repair_rounds_total": 0,
+        "repair_rounds_by_test": {}
+      },
+      "pass_fail": {
+        "passed": 3,
+        "failed": 2,
+        "executed": 5,
+        "status_counts": {
+          "pass": 3,
+          "fail": 2
+        }
+      },
+      "verdict": "failed",
+      "verdict_summary": "FAILED: 2 failed, 0 crashed/timed out, 0 compile errors; 0 sanitizer findings.",
+      "coverage": {
+        "status": "ok",
+        "line_coverage_pct": 24.242424242424242,
+        "branch_coverage_pct": 16.666666666666668,
+        "uncovered_lines": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          23,
+          32,
+          38,
+          39,
+          40,
+          41,
+          43,
+          44,
+          46,
+          47
+        ],
+        "detail": "Apple LLVM version 17.0.0; via gcov; target source only"
+      },
+      "sanitizers": {
+        "status": "ok",
+        "finding_count": 0,
+        "detail": "ASan/UBSan clean; ASAN_OPTIONS=detect_leaks=1; leak detection unsupported on this platform"
+      },
+      "static": {
+        "status": "unavailable",
+        "finding_count": 1,
+        "detail": "cppcheck not installed"
+      },
+      "runtime_s": {
+        "total": 32.215,
+        "verification": 11.23,
+        "mutation": 18.531,
+        "seeded_scoring": 2.451
+      },
+      "mutation": {
+        "status": "ok",
+        "detail": null,
+        "total_mutants": 16,
+        "killed": 13,
+        "survived": 3,
+        "timeout": 0,
+        "compile_error": 0,
+        "mutation_score_pct": 81.2,
+        "survivors": [
+          {
+            "id": 7,
+            "operator": "constant",
+            "file": "benchmarks/fixtures/string_utils/string_utils.cpp",
+            "line": 30,
+            "original": "for (std::size_t left = 0; left + 1 < value.size() / 2; ++left) {",
+            "mutated": "for (std::size_t left = 0; left + 0 < value.size() / 2; ++left) {",
+            "diff": "for (std::size_t left = 0; left + 1 < value.size() / 2; ++left) { -> for (std::size_t left = 0; left + 0 < value.size() / 2; ++left) {"
+          },
+          {
+            "id": 8,
+            "operator": "relational",
+            "file": "benchmarks/fixtures/string_utils/string_utils.cpp",
+            "line": 30,
+            "original": "for (std::size_t left = 0; left + 1 < value.size() / 2; ++left) {",
+            "mutated": "for (std::size_t left = 0; left + 1 <= value.size() / 2; ++left) {",
+            "diff": "for (std::size_t left = 0; left + 1 < value.size() / 2; ++left) { -> for (std::size_t left = 0; left + 1 <= value.size() / 2; ++left) {"
+          },
+          {
+            "id": 9,
+            "operator": "arithmetic",
+            "file": "benchmarks/fixtures/string_utils/string_utils.cpp",
+            "line": 30,
+            "original": "for (std::size_t left = 0; left + 1 < value.size() / 2; ++left) {",
+            "mutated": "for (std::size_t left = 0; left + 1 < value.size() * 2; ++left) {",
+            "diff": "for (std::size_t left = 0; left + 1 < value.size() / 2; ++left) { -> for (std::size_t left = 0; left + 1 < value.size() * 2; ++left) {"
+          }
+        ],
+        "baseline_failing_tests": 2,
+        "baseline_failure_caveat": "Suite already fails on the unmutated fixture; mutation kills may include pre-existing failures rather than mutant-specific detection."
+      },
+      "seeded_bugs": {
+        "status": "ok",
+        "total": 1,
+        "caught": 1,
+        "bugs": [
+          {
+            "bug_id": "string_utils::is_palindrome::bug_1",
+            "caught": true,
+            "catching_tests": [
+              "inner mismatch",
+              "two distinct characters"
+            ]
+          }
+        ]
+      },
+      "raw": {
+        "job_status": "succeeded",
+        "job_error": null,
+        "verification_result": {
+          "job_id": "2a0ff7c4-27ad-40bb-b890-a4f322f9f279",
+          "fixture": "string_utils",
+          "function": "is_palindrome",
+          "model": "openai/gpt-oss-20b",
+          "options": {
+            "coverage": true,
+            "sanitizers": true,
+            "static": true
+          },
+          "created_at": "2026-12-26T17:32:15.416Z",
+          "started_at": "2026-12-26T17:32:15.420Z",
+          "completed_at": "2026-12-26T17:32:26.649Z",
+          "verdict": "failed",
+          "verdict_summary": "FAILED: 2 failed, 0 crashed/timed out, 0 compile errors; 0 sanitizer findings.",
+          "summary": {
+            "tests_generated": 5,
+            "tests_rejected": 0,
+            "tests_executed": 5,
+            "passed": 3,
+            "failed": 2,
+            "compile_success_before_repair": 5,
+            "compile_success_after_repair": 5
+          },
+          "tests": [
+            {
+              "name": "even palindrome",
+              "category": "functional",
+              "intent": "Recognizes abba",
+              "code": "EXPECT_TRUE(is_palindrome(\"abba\"));",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "inner mismatch",
+              "category": "functional",
+              "intent": "Rejects abca",
+              "code": "EXPECT_FALSE(is_palindrome(\"abca\"));",
+              "status": "fail",
+              "message": "<path> EXPECT_FALSE(is_palindrome(\"abca\"))",
+              "repair_rounds": 0
+            },
+            {
+              "name": "empty string",
+              "category": "edge_case",
+              "intent": "Empty input is palindrome",
+              "code": "EXPECT_TRUE(is_palindrome(\"\"));",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "single character",
+              "category": "edge_case",
+              "intent": "One character is palindrome",
+              "code": "EXPECT_TRUE(is_palindrome(\"a\"));",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "two distinct characters",
+              "category": "invalid",
+              "intent": "ab is not palindrome",
+              "code": "EXPECT_FALSE(is_palindrome(\"ab\"));",
+              "status": "fail",
+              "message": "<path> EXPECT_FALSE(is_palindrome(\"ab\"))",
+              "repair_rounds": 0
+            }
+          ],
+          "rejected": [],
+          "coverage": {
+            "status": "ok",
+            "line_coverage_pct": 24.242424242424242,
+            "branch_coverage_pct": 16.666666666666668,
+            "uncovered_lines": [
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23,
+              32,
+              38,
+              39,
+              40,
+              41,
+              43,
+              44,
+              46,
+              47
+            ],
+            "detail": "Apple LLVM version 17.0.0; via gcov; target source only"
+          },
+          "sanitizers": {
+            "status": "ok",
+            "findings": [],
+            "detail": "ASan/UBSan clean; ASAN_OPTIONS=detect_leaks=1; leak detection unsupported on this platform"
+          },
+          "static": {
+            "status": "unavailable",
+            "findings": [
+              {
+                "kind": "static",
+                "severity": "low",
+                "file": "string_utils/string_utils.cpp",
+                "line": null,
+                "message": "source=cppcheck; status unavailable: not installed. Install on macOS with `brew install cppcheck`."
+              }
+            ],
+            "detail": "cppcheck not installed"
+          },
+          "findings": [
+            {
+              "kind": "static",
+              "severity": "low",
+              "file": "string_utils/string_utils.cpp",
+              "line": null,
+              "message": "source=cppcheck; status unavailable: not installed. Install on macOS with `brew install cppcheck`."
+            }
+          ]
+        },
+        "mutation_result": {
+          "fixture": "string_utils",
+          "function": "is_palindrome",
+          "total_mutants": 16,
+          "killed": 13,
+          "survived": 3,
+          "timeout": 0,
+          "compile_error": 0,
+          "mutation_score_pct": 81.2,
+          "survivors": [
+            {
+              "id": 7,
+              "operator": "constant",
+              "file": "benchmarks/fixtures/string_utils/string_utils.cpp",
+              "line": 30,
+              "original": "for (std::size_t left = 0; left + 1 < value.size() / 2; ++left) {",
+              "mutated": "for (std::size_t left = 0; left + 0 < value.size() / 2; ++left) {",
+              "diff": "for (std::size_t left = 0; left + 1 < value.size() / 2; ++left) { -> for (std::size_t left = 0; left + 0 < value.size() / 2; ++left) {"
+            },
+            {
+              "id": 8,
+              "operator": "relational",
+              "file": "benchmarks/fixtures/string_utils/string_utils.cpp",
+              "line": 30,
+              "original": "for (std::size_t left = 0; left + 1 < value.size() / 2; ++left) {",
+              "mutated": "for (std::size_t left = 0; left + 1 <= value.size() / 2; ++left) {",
+              "diff": "for (std::size_t left = 0; left + 1 < value.size() / 2; ++left) { -> for (std::size_t left = 0; left + 1 <= value.size() / 2; ++left) {"
+            },
+            {
+              "id": 9,
+              "operator": "arithmetic",
+              "file": "benchmarks/fixtures/string_utils/string_utils.cpp",
+              "line": 30,
+              "original": "for (std::size_t left = 0; left + 1 < value.size() / 2; ++left) {",
+              "mutated": "for (std::size_t left = 0; left + 1 < value.size() * 2; ++left) {",
+              "diff": "for (std::size_t left = 0; left + 1 < value.size() / 2; ++left) { -> for (std::size_t left = 0; left + 1 < value.size() * 2; ++left) {"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "fixture": "string_utils",
+      "function": "trim",
+      "status": "succeeded",
+      "error": null,
+      "model": "fake-deterministic (no LLM; dry-run only)",
+      "temperature": null,
+      "date": "2026-12-26",
+      "api_cost": "not measured",
+      "generated_tests": 5,
+      "rejected_tests": 0,
+      "compile": {
+        "denominator": 5,
+        "first_try_success": 5,
+        "after_repair_success": 5,
+        "first_try_rate_pct": 100.0,
+        "after_repair_rate_pct": 100.0,
+        "repair_rounds_total": 0,
+        "repair_rounds_by_test": {}
+      },
+      "pass_fail": {
+        "passed": 3,
+        "failed": 2,
+        "executed": 5,
+        "status_counts": {
+          "fail": 2,
+          "pass": 3
+        }
+      },
+      "verdict": "failed",
+      "verdict_summary": "FAILED: 2 failed, 0 crashed/timed out, 0 compile errors; 0 sanitizer findings.",
+      "coverage": {
+        "status": "ok",
+        "line_coverage_pct": 18.181818181818183,
+        "branch_coverage_pct": 6.666666666666667,
+        "uncovered_lines": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          23,
+          26,
+          27,
+          28,
+          30,
+          31,
+          32,
+          34,
+          35,
+          36,
+          46,
+          47
+        ],
+        "detail": "Apple LLVM version 17.0.0; via gcov; target source only"
+      },
+      "sanitizers": {
+        "status": "ok",
+        "finding_count": 0,
+        "detail": "ASan/UBSan clean; ASAN_OPTIONS=detect_leaks=1; leak detection unsupported on this platform"
+      },
+      "static": {
+        "status": "unavailable",
+        "finding_count": 1,
+        "detail": "cppcheck not installed"
+      },
+      "runtime_s": {
+        "total": 13.783,
+        "verification": 10.074,
+        "mutation": 1.115,
+        "seeded_scoring": 2.59
+      },
+      "mutation": {
+        "status": "ok",
+        "detail": null,
+        "total_mutants": 1,
+        "killed": 1,
+        "survived": 0,
+        "timeout": 0,
+        "compile_error": 0,
+        "mutation_score_pct": 100.0,
+        "survivors": [],
+        "baseline_failing_tests": 2,
+        "baseline_failure_caveat": "Suite already fails on the unmutated fixture; mutation kills may include pre-existing failures rather than mutant-specific detection."
+      },
+      "seeded_bugs": {
+        "status": "ok",
+        "total": 1,
+        "caught": 1,
+        "bugs": [
+          {
+            "bug_id": "string_utils::trim::bug_1",
+            "caught": true,
+            "catching_tests": [
+              "both ends",
+              "tabs and newline"
+            ]
+          }
+        ]
+      },
+      "raw": {
+        "job_status": "succeeded",
+        "job_error": null,
+        "verification_result": {
+          "job_id": "ba7a5e48-da1f-499e-8e8b-9e9fcb688de9",
+          "fixture": "string_utils",
+          "function": "trim",
+          "model": "openai/gpt-oss-20b",
+          "options": {
+            "coverage": true,
+            "sanitizers": true,
+            "static": true
+          },
+          "created_at": "2026-12-26T17:32:47.631Z",
+          "started_at": "2026-12-26T17:32:47.635Z",
+          "completed_at": "2026-12-26T17:32:57.707Z",
+          "verdict": "failed",
+          "verdict_summary": "FAILED: 2 failed, 0 crashed/timed out, 0 compile errors; 0 sanitizer findings.",
+          "summary": {
+            "tests_generated": 5,
+            "tests_rejected": 0,
+            "tests_executed": 5,
+            "passed": 3,
+            "failed": 2,
+            "compile_success_before_repair": 5,
+            "compile_success_after_repair": 5
+          },
+          "tests": [
+            {
+              "name": "both ends",
+              "category": "functional",
+              "intent": "Removes leading and trailing spaces",
+              "code": "EXPECT_EQ(trim(\"  hello world  \"), \"hello world\");",
+              "status": "fail",
+              "message": "<path> EXPECT_EQ(trim(\"  hello world  \"), \"hello world\")",
+              "repair_rounds": 0
+            },
+            {
+              "name": "no whitespace",
+              "category": "functional",
+              "intent": "Leaves plain word unchanged",
+              "code": "EXPECT_EQ(trim(\"hello\"), \"hello\");",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "all whitespace",
+              "category": "edge_case",
+              "intent": "Whitespace-only becomes empty",
+              "code": "EXPECT_EQ(trim(\"   \"), \"\");",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "empty string",
+              "category": "edge_case",
+              "intent": "Empty stays empty",
+              "code": "EXPECT_EQ(trim(\"\"), \"\");",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "tabs and newline",
+              "category": "invalid",
+              "intent": "Removes tab and newline edges",
+              "code": "EXPECT_EQ(trim(\"\\tkeep\\n\"), \"keep\");",
+              "status": "fail",
+              "message": "<path> EXPECT_EQ(trim(\"\\tkeep\\n\"), \"keep\")",
+              "repair_rounds": 0
+            }
+          ],
+          "rejected": [],
+          "coverage": {
+            "status": "ok",
+            "line_coverage_pct": 18.181818181818183,
+            "branch_coverage_pct": 6.666666666666667,
+            "uncovered_lines": [
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23,
+              26,
+              27,
+              28,
+              30,
+              31,
+              32,
+              34,
+              35,
+              36,
+              46,
+              47
+            ],
+            "detail": "Apple LLVM version 17.0.0; via gcov; target source only"
+          },
+          "sanitizers": {
+            "status": "ok",
+            "findings": [],
+            "detail": "ASan/UBSan clean; ASAN_OPTIONS=detect_leaks=1; leak detection unsupported on this platform"
+          },
+          "static": {
+            "status": "unavailable",
+            "findings": [
+              {
+                "kind": "static",
+                "severity": "low",
+                "file": "string_utils/string_utils.cpp",
+                "line": null,
+                "message": "source=cppcheck; status unavailable: not installed. Install on macOS with `brew install cppcheck`."
+              }
+            ],
+            "detail": "cppcheck not installed"
+          },
+          "findings": [
+            {
+              "kind": "static",
+              "severity": "low",
+              "file": "string_utils/string_utils.cpp",
+              "line": null,
+              "message": "source=cppcheck; status unavailable: not installed. Install on macOS with `brew install cppcheck`."
+            }
+          ]
+        },
+        "mutation_result": {
+          "fixture": "string_utils",
+          "function": "trim",
+          "total_mutants": 1,
+          "killed": 1,
+          "survived": 0,
+          "timeout": 0,
+          "compile_error": 0,
+          "mutation_score_pct": 100.0,
+          "survivors": []
+        }
+      }
+    },
+    {
+      "fixture": "string_utils",
+      "function": "starts_with",
+      "status": "succeeded",
+      "error": null,
+      "model": "fake-deterministic (no LLM; dry-run only)",
+      "temperature": null,
+      "date": "2026-12-26",
+      "api_cost": "not measured",
+      "generated_tests": 5,
+      "rejected_tests": 0,
+      "compile": {
+        "denominator": 5,
+        "first_try_success": 5,
+        "after_repair_success": 5,
+        "first_try_rate_pct": 100.0,
+        "after_repair_rate_pct": 100.0,
+        "repair_rounds_total": 0,
+        "repair_rounds_by_test": {}
+      },
+      "pass_fail": {
+        "passed": 5,
+        "failed": 0,
+        "executed": 5,
+        "status_counts": {
+          "pass": 5
+        }
+      },
+      "verdict": "passed",
+      "verdict_summary": "PASSED: 5/5 executed tests passed; 0 sanitizer findings.",
+      "coverage": {
+        "status": "ok",
+        "line_coverage_pct": 6.0606060606060606,
+        "branch_coverage_pct": 6.666666666666667,
+        "uncovered_lines": [
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          15,
+          16,
+          17,
+          18,
+          19,
+          20,
+          21,
+          23,
+          26,
+          27,
+          28,
+          30,
+          31,
+          32,
+          34,
+          35,
+          36,
+          38,
+          39,
+          40,
+          41,
+          43,
+          44
+        ],
+        "detail": "Apple LLVM version 17.0.0; via gcov; target source only"
+      },
+      "sanitizers": {
+        "status": "ok",
+        "finding_count": 0,
+        "detail": "ASan/UBSan clean; ASAN_OPTIONS=detect_leaks=1; leak detection unsupported on this platform"
+      },
+      "static": {
+        "status": "unavailable",
+        "finding_count": 1,
+        "detail": "cppcheck not installed"
+      },
+      "runtime_s": {
+        "total": 17.418,
+        "verification": 11.18,
+        "mutation": 6.234,
+        "seeded_scoring": 0.0
+      },
+      "mutation": {
+        "status": "ok",
+        "detail": null,
+        "total_mutants": 5,
+        "killed": 5,
+        "survived": 0,
+        "timeout": 0,
+        "compile_error": 0,
+        "mutation_score_pct": 100.0,
+        "survivors": [],
+        "baseline_failing_tests": 0
+      },
+      "seeded_bugs": {
+        "status": "none",
+        "total": 0,
+        "caught": 0,
+        "bugs": []
+      },
+      "raw": {
+        "job_status": "succeeded",
+        "job_error": null,
+        "verification_result": {
+          "job_id": "ba67d7d7-67b4-4e83-97ff-2a7cb3033819",
+          "fixture": "string_utils",
+          "function": "starts_with",
+          "model": "openai/gpt-oss-20b",
+          "options": {
+            "coverage": true,
+            "sanitizers": true,
+            "static": true
+          },
+          "created_at": "2026-12-26T17:33:01.414Z",
+          "started_at": "2026-12-26T17:33:01.417Z",
+          "completed_at": "2026-12-26T17:33:12.596Z",
+          "verdict": "passed",
+          "verdict_summary": "PASSED: 5/5 executed tests passed; 0 sanitizer findings.",
+          "summary": {
+            "tests_generated": 5,
+            "tests_rejected": 0,
+            "tests_executed": 5,
+            "passed": 5,
+            "failed": 0,
+            "compile_success_before_repair": 5,
+            "compile_success_after_repair": 5
+          },
+          "tests": [
+            {
+              "name": "matching prefix",
+              "category": "functional",
+              "intent": "Hello starts with he",
+              "code": "EXPECT_TRUE(starts_with(\"hello\", \"he\"));",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "non prefix",
+              "category": "functional",
+              "intent": "Hello does not start with lo",
+              "code": "EXPECT_FALSE(starts_with(\"hello\", \"lo\"));",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "empty prefix",
+              "category": "edge_case",
+              "intent": "Empty prefix always matches",
+              "code": "EXPECT_TRUE(starts_with(\"hello\", \"\"));",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "prefix longer than value",
+              "category": "edge_case",
+              "intent": "Long prefix does not match",
+              "code": "EXPECT_FALSE(starts_with(\"he\", \"hello\"));",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            },
+            {
+              "name": "full match",
+              "category": "invalid",
+              "intent": "Whole value is a prefix",
+              "code": "EXPECT_TRUE(starts_with(\"hello\", \"hello\"));",
+              "status": "pass",
+              "message": "",
+              "repair_rounds": 0
+            }
+          ],
+          "rejected": [],
+          "coverage": {
+            "status": "ok",
+            "line_coverage_pct": 6.0606060606060606,
+            "branch_coverage_pct": 6.666666666666667,
+            "uncovered_lines": [
+              6,
+              7,
+              8,
+              9,
+              10,
+              11,
+              12,
+              13,
+              15,
+              16,
+              17,
+              18,
+              19,
+              20,
+              21,
+              23,
+              26,
+              27,
+              28,
+              30,
+              31,
+              32,
+              34,
+              35,
+              36,
+              38,
+              39,
+              40,
+              41,
+              43,
+              44
+            ],
+            "detail": "Apple LLVM version 17.0.0; via gcov; target source only"
+          },
+          "sanitizers": {
+            "status": "ok",
+            "findings": [],
+            "detail": "ASan/UBSan clean; ASAN_OPTIONS=detect_leaks=1; leak detection unsupported on this platform"
+          },
+          "static": {
+            "status": "unavailable",
+            "findings": [
+              {
+                "kind": "static",
+                "severity": "low",
+                "file": "string_utils/string_utils.cpp",
+                "line": null,
+                "message": "source=cppcheck; status unavailable: not installed. Install on macOS with `brew install cppcheck`."
+              }
+            ],
+            "detail": "cppcheck not installed"
+          },
+          "findings": [
+            {
+              "kind": "static",
+              "severity": "low",
+              "file": "string_utils/string_utils.cpp",
+              "line": null,
+              "message": "source=cppcheck; status unavailable: not installed. Install on macOS with `brew install cppcheck`."
+            }
+          ]
+        },
+        "mutation_result": {
+          "fixture": "string_utils",
+          "function": "starts_with",
+          "total_mutants": 5,
+          "killed": 5,
+          "survived": 0,
+          "timeout": 0,
+          "compile_error": 0,
+          "mutation_score_pct": 100.0,
+          "survivors": []
+        }
+      }
+    }
+  ],
+  "result_files": {
+    "json": "benchmarks/results/dry-run/benchmark-dry-run-20261226T173318880902Z.json",
+    "markdown": "benchmarks/results/dry-run/benchmark-dry-run-20261226T173318880902Z.md"
+  }
+}
